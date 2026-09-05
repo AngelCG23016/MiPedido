@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Backend (Node)
+/backend/node_modules
+/backend/data.json
+/backend/.env

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph_admin"
+    app:startDestination="@id/nav_admin_products">
+
+    <fragment
+        android:id="@+id/nav_admin_products"
+        android:name="com.app.mipedido.ui.AdminProductsFragment"
+        android:label="Productos"
+        tools:layout="@layout/fragment_admin_products" />
+
+    <fragment
+        android:id="@+id/nav_admin_categories"
+        android:name="com.app.mipedido.ui.AdminCategoriesFragment"
+        android:label="Categorías"
+        tools:layout="@layout/fragment_admin_categories" />
+
+    <fragment
+        android:id="@+id/nav_admin_orders"
+        android:name="com.app.mipedido.ui.AdminOrdersFragment"
+        android:label="Pedidos"
+        tools:layout="@layout/fragment_admin_orders" />
+</navigation>

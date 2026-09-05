@@ -1,3 +1,29 @@
 <resources>
     <string name="app_name">MiPedido</string>
+
+    <string-array name="tallas">
+        <item>Todas</item>
+        <item>S</item>
+        <item>M</item>
+        <item>L</item>
+        <item>XL</item>
+        <item>XXL</item>
+    </string-array>
+
+    <string-array name="colores">
+        <item>Todos</item>
+        <item>Negro</item>
+        <item>Blanco</item>
+        <item>Azul</item>
+        <item>Rojo</item>
+        <item>Verde</item>
+        <item>Gris</item>
+    </string-array>
+
+    <string-array name="estados_pedido">
+        <item>Pendiente</item>
+        <item>Enviado</item>
+        <item>Entregado</item>
+        <item>Cancelado</item>
+    </string-array>
 </resources>
