@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace = "com.app.mipedido"
-    compileSdk {
+    compileSdk  {
         version = release(36) {
             minorApiLevel = 1
         }
@@ -29,9 +29,21 @@ android {
             )
         }
     }
+    buildFeatures {
+        viewBinding = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+    }
+}
+configurations.all {
+    resolutionStrategy {
+        force("com.google.android.material:material:1.12.0")
+        force("androidx.appcompat:appcompat:1.7.0")
+        force("androidx.activity:activity:1.9.0")
+        force("androidx.constraintlayout:constraintlayout:2.1.4")
     }
 }
 
