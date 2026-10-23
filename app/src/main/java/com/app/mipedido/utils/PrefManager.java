@@ -25,6 +25,25 @@ public class PrefManager {
         editor.apply();
     }
 
+    public void updateUser(String user) {
+        SharedPreferences.Editor editor = pref.edit();
+        editor.putString(KEY_USER, user);
+        editor.apply();
+    }
+
+    public void updatePassword(String pass) {
+        SharedPreferences.Editor editor = pref.edit();
+        editor.putString(KEY_PASS, pass);
+        editor.apply();
+    }
+
+    public void updateUserData(String user, String email) {
+        SharedPreferences.Editor editor = pref.edit();
+        editor.putString(KEY_USER, user);
+        editor.putString(KEY_EMAIL, email);
+        editor.apply();
+    }
+
     public void saveEmail(String email) { // metodo para guardar el correo electronico
         SharedPreferences.Editor editor = pref.edit(); // se crea un editor para modificar las preferencias
         editor.putString(KEY_EMAIL, email); // se guarda el correo

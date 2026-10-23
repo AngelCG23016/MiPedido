@@ -47,17 +47,29 @@ public class RegisterActivity extends AppCompatActivity {
         }
 
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            toast("Email inválido");
+            toast("Correo electrónico inválido");
             return;
         }
 
-        if (pass.length() < 5 || !pass.matches("[a-zA-Z0-9]+")) {
-            toast("Password mínimo 5 y alfanumérico");
+        // Validación actualizada según indicaciones:
+        // Mínimo 7 caracteres, alfanumérica y al menos una letra y un número
+        if (pass.length() < 7) {
+            toast("La contraseña debe tener un mínimo de 7 caracteres");
+            return;
+        }
+
+        if (!pass.matches("[a-zA-Z0-9]+")) {
+            toast("La contraseña debe ser alfanumérica");
+            return;
+        }
+
+        if (!pass.matches(".*[a-zA-Z].*") || !pass.matches(".*[0-9].*")) {
+            toast("La contraseña debe incluir al menos una letra y un número");
             return;
         }
 
         if (!pass.equals(confirm)) {
-            toast("Passwords no coinciden");
+            toast("Las contraseñas no coinciden");
             return;
         }
 

@@ -46,6 +46,18 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        binding.tvRegister.setText("¿No tienes cuenta? Registrate");
+        String text = "¿No tienes cuenta? Registrate";
+        android.text.SpannableString spannable = new android.text.SpannableString(text);
+        int start = text.indexOf("Registrate");
+        if (start >= 0) {
+            spannable.setSpan(new android.text.style.ForegroundColorSpan(android.graphics.Color.parseColor("#FF6A00")),
+                    start, start + "Registrate".length(), android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            spannable.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+                    start, start + "Registrate".length(), android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        binding.tvRegister.setText(spannable);
+
         binding.tvRegister.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, RegisterActivity.class);
             startActivity(intent);
