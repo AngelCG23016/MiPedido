@@ -10,6 +10,10 @@ import androidx.fragment.app.Fragment;
 
 import com.app.mipedido.R;
 import com.app.mipedido.utils.PrefManager;
+import com.app.mipedido.database.ProductoRepository;
+
+import android.content.Intent;
+import com.app.mipedido.activities.MapaActivity;
 
 public class InicioFragment extends Fragment {
 
@@ -27,7 +31,18 @@ public class InicioFragment extends Fragment {
             tvBienvenida.setText(getString(R.string.bienvenida_default));
         }
 
-        int count = prefManager.getProductCount();
+        View btnVerMapa = view.findViewById(R.id.btnVerMapa);
+
+        btnVerMapa.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    requireContext(),
+                    MapaActivity.class
+            );
+
+            startActivity(intent);
+        });
+
+        int count = new ProductoRepository(requireContext()).obtenerTodos().size();
         tvCountProductos.setText(String.valueOf(count));
 
         return view;
@@ -40,7 +55,7 @@ public class InicioFragment extends Fragment {
         View v = getView();
         if (v != null) {
             TextView tvCount = v.findViewById(R.id.tvCountProductos);
-            tvCount.setText(String.valueOf(prefManager.getProductCount()));
+            tvCount.setText(String.valueOf(new ProductoRepository(requireContext()).obtenerTodos().size()));
         }
     }
 }

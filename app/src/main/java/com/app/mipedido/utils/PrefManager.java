@@ -18,6 +18,18 @@ public class PrefManager {
         this.pref = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
     }
 
+    public void setCurrentUser(int id, String nombre, String email) {
+        pref.edit().putInt("current_user_id", id).putString(KEY_USER, nombre)
+            .putString(KEY_EMAIL, email).putBoolean(KEY_LOGGED_IN, true)
+            .remove(KEY_PASS).apply();
+    }
+
+    public int getCurrentUserId() { return pref.getInt("current_user_id", -1); }
+
+    public void clearLegacyPassword() { pref.edit().remove(KEY_PASS).apply(); }
+
+    public String getLegacyPassword() { return pref.getString(KEY_PASS, ""); }
+
     public void saveUser(String user, String pass) {
         SharedPreferences.Editor editor = pref.edit();
         editor.putString(KEY_USER, user);
@@ -25,107 +37,88 @@ public class PrefManager {
         editor.apply();
     }
 
-    public void updateUser(String user) {
+    public void saveEmail(String email) {
         SharedPreferences.Editor editor = pref.edit();
-        editor.putString(KEY_USER, user);
-        editor.apply();
-    }
-
-    public void updatePassword(String pass) {
-        SharedPreferences.Editor editor = pref.edit();
-        editor.putString(KEY_PASS, pass);
-        editor.apply();
-    }
-
-    public void updateUserData(String user, String email) {
-        SharedPreferences.Editor editor = pref.edit();
-        editor.putString(KEY_USER, user);
         editor.putString(KEY_EMAIL, email);
         editor.apply();
     }
 
-    public void saveEmail(String email) { // metodo para guardar el correo electronico
-        SharedPreferences.Editor editor = pref.edit(); // se crea un editor para modificar las preferencias
-        editor.putString(KEY_EMAIL, email); // se guarda el correo
-        editor.apply(); // se aplican los cambios
+    public void setLoggedIn(boolean loggedIn) {
+        SharedPreferences.Editor editor = pref.edit();
+        editor.putBoolean(KEY_LOGGED_IN, loggedIn);
+        editor.apply();
     }
 
-    public void setLoggedIn(boolean loggedIn) { // metodo para marcar si hay sesion iniciada
-        SharedPreferences.Editor editor = pref.edit(); // se crea un editor para modificar las preferencias
-        editor.putBoolean(KEY_LOGGED_IN, loggedIn); // se guarda el estado de la sesion
-        editor.apply(); // se aplican los cambios
+    public String getUsuario() {
+        return pref.getString(KEY_USER, "");
     }
 
-    public String getUsuario() { // metodo para obtener el usuario guardado
-        return pref.getString(KEY_USER, ""); // se devuelve el usuario o vacio si no existe
+    public String getEmail() {
+        return pref.getString(KEY_EMAIL, "");
     }
 
-    public String getEmail() { // metodo para obtener el correo guardado
-        return pref.getString(KEY_EMAIL, ""); // se devuelve el correo o vacio si no existe
+    public boolean hasRegisteredUser() {
+        return pref.contains(KEY_USER);
     }
 
-    public boolean hasRegisteredUser() { // metodo para validar si existe un usuario registrado
-        return pref.contains(KEY_USER); // se devuelve verdadero si existe la clave del usuario
+    public boolean isLoggedIn() {
+        return pref.getBoolean(KEY_LOGGED_IN, false);
     }
 
-    public boolean isLoggedIn() { // metodo para saber si hay sesion activa
-        return pref.getBoolean(KEY_LOGGED_IN, false); // se devuelve el estado de la sesion o falso por defecto
+    public void logout() {
+        SharedPreferences.Editor editor = pref.edit();
+        editor.putBoolean(KEY_LOGGED_IN, false);
+        editor.apply();
     }
 
-    public void logout() { // metodo para cerrar la sesion
-        SharedPreferences.Editor editor = pref.edit(); // se crea un editor para modificar las preferencias
-        editor.putBoolean(KEY_LOGGED_IN, false); // se marca como no autenticado
-        editor.apply(); // se aplican los cambios
+    public boolean validateCredentials(String user, String pass) {
+        String savedUser = pref.getString(KEY_USER, "");
+        String savedPass = pref.getString(KEY_PASS, "");
+        return !user.isEmpty() && user.equals(savedUser) && pass.equals(savedPass);
     }
 
-    public boolean validateCredentials(String user, String pass) { // metodo para validar credenciales de acceso
-        String savedUser = pref.getString(KEY_USER, ""); // se obtiene el usuario guardado
-        String savedPass = pref.getString(KEY_PASS, ""); // se obtiene la contrasena guardada
-        return !user.isEmpty() && user.equals(savedUser) && pass.equals(savedPass); // se valida que coincidan
-    }
-
-    public java.util.List<String> getProductList() { // metodo para obtener la lista de productos
-        String json = pref.getString(KEY_PRODUCT_LIST, "[]"); // se obtiene la lista como JSON o un array vacio
-        java.util.List<String> list = new java.util.ArrayList<>(); // se crea una lista vacia
-        try { // se intenta parsear el JSON
-            org.json.JSONArray arr = new org.json.JSONArray(json); // se convierte el string a array JSON
-            for (int i = 0; i < arr.length(); i++) { // se recorre cada elemento
-                list.add(arr.optString(i)); // se agrega el elemento a la lista
+    public java.util.List<String> getProductList() {
+        String json = pref.getString(KEY_PRODUCT_LIST, "[]");
+        java.util.List<String> list = new java.util.ArrayList<>();
+        try {
+            org.json.JSONArray arr = new org.json.JSONArray(json);
+            for (int i = 0; i < arr.length(); i++) {
+                list.add(arr.optString(i));
             }
-        } catch (org.json.JSONException e) { // si hay error al parsear
-            // se ignora el error y se devuelve lista vacia
+        } catch (org.json.JSONException e) {
+
         }
-        return list; // se devuelve la lista con los productos
+        return list;
     }
 
-    public void saveProductList(java.util.List<String> list) { // metodo para guardar la lista de productos
-        org.json.JSONArray arr = new org.json.JSONArray(); // se crea un array JSON vacio
-        for (String s : list) arr.put(s); // se agrega cada producto al array
-        SharedPreferences.Editor editor = pref.edit(); // se crea un editor para modificar
-        editor.putString(KEY_PRODUCT_LIST, arr.toString()); // se guarda el array como string
-        editor.apply(); // se aplican los cambios
+    public void saveProductList(java.util.List<String> list) {
+        org.json.JSONArray arr = new org.json.JSONArray();
+        for (String s : list) arr.put(s);
+        SharedPreferences.Editor editor = pref.edit();
+        editor.putString(KEY_PRODUCT_LIST, arr.toString());
+        editor.apply();
     }
 
-    public void addProduct(String product) { // metodo para agregar un producto a la lista
-        java.util.List<String> list = getProductList(); // se obtiene la lista actual de productos
-        list.add(product); // se agrega el nuevo producto
-        saveProductList(list); // se guarda la lista actualizada
+    public void addProduct(String product) {
+        java.util.List<String> list = getProductList();
+        list.add(product);
+        saveProductList(list);
     }
 
-    public void removeProduct(String product) { // metodo para eliminar un producto de la lista
-        java.util.List<String> list = getProductList(); // se obtiene la lista actual de productos
-        java.util.Iterator<String> it = list.iterator(); // se crea un iterador para recorrer la lista
-        while (it.hasNext()) { // mientras haya elementos
-            String p = it.next(); // se obtiene el siguiente elemento
-            if (p.equals(product)) { // si coincide con el producto a eliminar
-                it.remove(); // se elimina del iterador
-                break; // se detiene el ciclo
+    public void removeProduct(String product) {
+        java.util.List<String> list = getProductList();
+        java.util.Iterator<String> it = list.iterator();
+        while (it.hasNext()) {
+            String p = it.next();
+            if (p.equals(product)) {
+                it.remove();
+                break;
             }
         }
-        saveProductList(list); // se guarda la lista actualizada
+        saveProductList(list);
     }
 
-    public int getProductCount() { // metodo para obtener la cantidad de productos
-        return getProductList().size(); // se devuelve el tamaño de la lista
+    public int getProductCount() {
+        return getProductList().size();
     }
 }

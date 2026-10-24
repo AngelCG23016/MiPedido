@@ -2,139 +2,124 @@ package com.app.mipedido.fragments;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputType;
 import android.util.Patterns;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
-
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
-
 import com.app.mipedido.R;
 import com.app.mipedido.activities.MainActivity;
+import com.app.mipedido.database.Usuario;
+import com.app.mipedido.database.UsuarioRepository;
+import com.app.mipedido.database.UsuarioCloudSync;
 import com.app.mipedido.utils.PrefManager;
-import com.google.android.material.textfield.TextInputEditText;
 
 public class PerfilFragment extends Fragment {
+    private PrefManager prefs;
+    private UsuarioRepository repo;
+    private TextView nombre, usuario, email, correo;
 
-    private PrefManager prefManager;
-    private TextView tvUsuario, tvEmail, tvPerfilNombre, tvPerfilCorreoHeader;
-    private TextInputEditText etNuevoNombre, etNuevaPassword, etConfirmarNuevaPassword;
-    private Button btnGuardarDatos, btnLogout;
-
-    @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_perfil, container, false);
-
-        prefManager = new PrefManager(requireContext());
-
-        tvUsuario = view.findViewById(R.id.tvPerfilUsuario);
-        tvEmail = view.findViewById(R.id.tvPerfilCorreo);
-        tvPerfilNombre = view.findViewById(R.id.tvPerfilNombre);
-        tvPerfilCorreoHeader = view.findViewById(R.id.tvPerfilCorreoHeader);
-
-        etNuevoNombre = view.findViewById(R.id.etNuevoNombre);
-        etNuevaPassword = view.findViewById(R.id.etNuevaPassword);
-        etConfirmarNuevaPassword = view.findViewById(R.id.etConfirmarNuevaPassword);
-
-        btnGuardarDatos = view.findViewById(R.id.btnGuardarDatos);
-        btnLogout = view.findViewById(R.id.btnLogout);
-
-        cargarDatosUsuario();
-
-        btnGuardarDatos.setOnClickListener(v -> guardarDatos());
-        btnLogout.setOnClickListener(v -> mostrarDialogoLogout());
-
+    @Override public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle state) {
+        View view = inflater.inflate(R.layout.fragment_perfil, parent, false);
+        prefs = new PrefManager(requireContext());
+        repo = new UsuarioRepository(requireContext());
+        nombre = view.findViewById(R.id.tvPerfilNombre);
+        usuario = view.findViewById(R.id.tvPerfilUsuario);
+        email = view.findViewById(R.id.tvPerfilEmail);
+        correo = view.findViewById(R.id.tvPerfilCorreo);
+        view.findViewById(R.id.btnEditarPerfil).setOnClickListener(v -> editarPerfil());
+        view.findViewById(R.id.btnLogout).setOnClickListener(v ->
+            new AlertDialog.Builder(requireContext())
+                .setTitle("Cerrar sesion")
+                .setMessage("¿Deseas cerrar sesion?")
+                .setPositiveButton("Sí", (d, w) -> {
+                    prefs.logout();
+                    Intent i = new Intent(requireContext(), MainActivity.class);
+                    i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(i);
+                    requireActivity().finish();
+                })
+                .setNegativeButton("No", null)
+                .show());
+        cargar();
         return view;
     }
 
-    private void cargarDatosUsuario() {
-        String usuario = prefManager.getUsuario();
-        String email = prefManager.getEmail();
-
-        String u = usuario.isEmpty() ? "No disponible" : usuario;
-        String e = email.isEmpty() ? "No disponible" : email;
-
-        tvUsuario.setText(u);
-        tvEmail.setText(e);
-        tvPerfilNombre.setText(u);
-        tvPerfilCorreoHeader.setText(e);
-
-        etNuevoNombre.setText(usuario);
-        etNuevaPassword.setText("");
-        etConfirmarNuevaPassword.setText("");
+    private void cargar() {
+        Usuario u = repo.porId(prefs.getCurrentUserId());
+        if (u == null) return;
+        nombre.setText(u.usuario);
+        usuario.setText(u.usuario);
+        email.setText(u.email);
+        correo.setText(u.email);
     }
 
-    private void guardarDatos() {
-        String nuevoNombre = etNuevoNombre.getText().toString().trim();
-        String nuevaPass = etNuevaPassword.getText().toString().trim();
-        String confirmarPass = etConfirmarNuevaPassword.getText().toString().trim();
+    private void editarPerfil() {
+        Usuario actual = repo.porId(prefs.getCurrentUserId());
+        if (actual == null) { aviso("No hay una sesion local valida"); return; }
+        LinearLayout cont = new LinearLayout(requireContext());
+        cont.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        cont.setPadding(pad, 0, pad, 0);
+        EditText user = new EditText(requireContext());
+        user.setHint("Usuario"); user.setSingleLine(true); user.setText(actual.usuario);
+        EditText mail = new EditText(requireContext());
+        mail.setHint("Correo electronico"); mail.setSingleLine(true);
+        mail.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        mail.setText(actual.email);
+        EditText pass = new EditText(requireContext());
+        pass.setHint("Nueva contraseña (opcional)");
+        pass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        cont.addView(user); cont.addView(mail); cont.addView(pass);
 
-        if (nuevoNombre.length() < 3) {
-            Toast.makeText(requireContext(), "El nombre de usuario debe tener mínimo 3 caracteres", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        // Si se desea cambiar la contraseña, se pide confirmación
-        if (!nuevaPass.isEmpty() || !confirmarPass.isEmpty()) {
-            if (nuevaPass.length() < 7) {
-                Toast.makeText(requireContext(), "La contraseña debe tener un mínimo de 7 caracteres", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            if (!nuevaPass.matches("[a-zA-Z0-9]+")) {
-                Toast.makeText(requireContext(), "La contraseña debe ser alfanumérica", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            if (!nuevaPass.matches(".*[a-zA-Z].*") || !nuevaPass.matches(".*[0-9].*")) {
-                Toast.makeText(requireContext(), "La contraseña debe incluir al menos una letra y un número", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            if (!nuevaPass.equals(confirmarPass)) {
-                Toast.makeText(requireContext(), "Las contraseñas no coinciden", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            // TODO: Este cambio será conectado por el compañero al ViewModel/Repositorio (Room + Firebase)
-            prefManager.updatePassword(nuevaPass);
-            Toast.makeText(requireContext(), "Contraseña actualizada", Toast.LENGTH_SHORT).show();
-        }
-
-        // TODO: Este cambio será conectado por el compañero al ViewModel/Repositorio (Room + Firebase)
-        prefManager.updateUser(nuevoNombre);
-        Toast.makeText(requireContext(), "Datos actualizados correctamente", Toast.LENGTH_SHORT).show();
-
-        cargarDatosUsuario();
-        etNuevaPassword.setText("");
-        etConfirmarNuevaPassword.setText("");
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+            .setTitle("Editar perfil").setView(cont)
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Guardar", null).create();
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            .setOnClickListener(v -> {
+                String n = user.getText().toString().trim();
+                String e = mail.getText().toString().trim();
+                String p = pass.getText().toString();
+                if (n.length() < 3) { user.setError("Minimo 3 caracteres"); return; }
+                if (!Patterns.EMAIL_ADDRESS.matcher(e).matches()) { mail.setError("Correo invalido"); return; }
+                if (!p.isEmpty() && (p.length() < 8 || !p.matches("[a-zA-Z0-9]+"))) {
+                    pass.setError("Minimo 8 caracteres alfanumericos"); return;
+                }
+                Usuario otro = repo.buscar(n);
+                if (otro != null && otro.id != actual.id) { user.setError("Usuario ya utilizado"); return; }
+                Usuario mismoCorreo = repo.buscarPorCorreo(e);
+                if (mismoCorreo != null && mismoCorreo.id != actual.id) {
+                    mail.setError("Correo ya utilizado"); return;
+                }
+                new AlertDialog.Builder(requireContext())
+                    .setTitle("Editar perfil")
+                    .setMessage("¿Desea guardar los cambios realizados en su perfil?")
+                    .setPositiveButton("Guardar", (confirmacion, which) -> {
+                        if (!repo.actualizar(actual.id, n, e, p)) {
+                            aviso("No se pudieron actualizar los datos en SQLite"); return;
+                        }
+                        prefs.setCurrentUser(actual.id, n, e);
+                        cargar();
+                        dialog.dismiss();
+                        UsuarioCloudSync.solicitar(requireContext());
+                        new AlertDialog.Builder(requireContext())
+                            .setTitle("Actualización exitosa")
+                            .setMessage("El perfil se actualizo correctamente. La sincronizacion con Firestore se hara cuando haya conexion")
+                            .setPositiveButton("Aceptar", null).show();
+                    })
+                    .setNegativeButton("Cancelar", null).show();
+            }));
+        dialog.show();
     }
 
-    private void mostrarDialogoLogout() {
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Cerrar sesion")
-                .setMessage("Estás seguro que deseas cerrar sesion")
-                .setPositiveButton("Si", (dialog, which) -> cerrarSesion())
-                .setNegativeButton("No", null)
-                .show();
-    }
-
-    private void cerrarSesion() {
-        prefManager.logout();
-        Toast.makeText(requireContext(), "Sesion cerrada", Toast.LENGTH_SHORT).show();
-
-        if (getActivity() != null) {
-
-            Intent intent = new Intent(getActivity(), MainActivity.class);
-
-
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-
-
-            startActivity(intent);
-
-
-            getActivity().finish();
-        }
+    private void aviso(String texto) {
+        if (isAdded()) Toast.makeText(requireContext(), texto, Toast.LENGTH_LONG).show();
     }
 }

@@ -1,0 +1,34 @@
+package com.app.mipedido.database;
+
+import android.content.Context;
+import androidx.room.Room;
+import androidx.room.migration.Migration;
+import androidx.sqlite.db.SupportSQLiteDatabase;
+
+public final class DatabaseProvider {
+    private static volatile AppDatabase instance;
+    private DatabaseProvider() {}
+
+    private static final Migration MIGRATION_1_2 = new Migration(1, 2) {
+        @Override public void migrate(SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `usuarios` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `usuario` TEXT NOT NULL, `email` TEXT NOT NULL, `passwordHash` TEXT NOT NULL, `salt` TEXT NOT NULL)");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_usuarios_usuario` ON `usuarios` (`usuario`)");
+        }
+    };
+
+    private static final Migration MIGRATION_2_3 = new Migration(2, 3) {
+        @Override public void migrate(SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `operaciones_sync` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `productoId` INTEGER NOT NULL, `tipo` TEXT, `datosJson` TEXT)");
+        }
+    };
+
+    public static AppDatabase get(Context context) {
+        if (instance == null) synchronized (DatabaseProvider.class) {
+            if (instance == null) instance = Room.databaseBuilder(context.getApplicationContext(), AppDatabase.class, "inventario.db")
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .allowMainThreadQueries()
+                .build();
+        }
+        return instance;
+    }
+}

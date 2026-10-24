@@ -31,9 +31,4 @@
     <color name="elegant_dark_surface">#111827</color>
     <color name="elegant_dark_on_surface">#F3F4F6</color>
     <color name="elegant_dark_outline">#374151</color>
-
-    <!-- Diseno Figma login -->
-    <color name="orange_link">#FF6A00</color>
-    <color name="gray_text">#6F6F6F</color>
-    <color name="border_dark">#1F1F1F</color>
 </resources>

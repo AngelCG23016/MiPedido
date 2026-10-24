@@ -2,65 +2,67 @@ package com.app.mipedido.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Patterns;
 import android.widget.Toast;
-
 import androidx.appcompat.app.AppCompatActivity;
-
 import com.app.mipedido.databinding.ActivityMainBinding;
+import com.app.mipedido.database.Usuario;
+import com.app.mipedido.database.UsuarioRepository;
+import com.app.mipedido.database.UsuarioCloudSync;
 import com.app.mipedido.utils.PrefManager;
 
 public class MainActivity extends AppCompatActivity {
-
     private ActivityMainBinding binding;
-    private PrefManager prefManager;
+    private PrefManager prefs;
+    private UsuarioRepository usuarios;
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        prefs = new PrefManager(this);
+        usuarios = new UsuarioRepository(this);
 
-        prefManager = new PrefManager(this);
-
-        if (prefManager.isLoggedIn() && prefManager.hasRegisteredUser()) {
-            startActivity(new Intent(MainActivity.this, HomeActivity.class));
-            finish();
+        String legacy = prefs.getLegacyPassword();
+        if (!legacy.isEmpty() && !prefs.getUsuario().isEmpty()) {
+            if (usuarios.buscar(prefs.getUsuario()) == null) {
+                usuarios.registrar(prefs.getUsuario(), prefs.getEmail(), legacy);
+            }
+            prefs.clearLegacyPassword();
+        }
+        if (prefs.isLoggedIn() && usuarios.porId(prefs.getCurrentUserId()) != null) {
+            UsuarioCloudSync.solicitar(this);
+            abrirHome();
             return;
         }
+        prefs.setLoggedIn(false);
+        binding.btnLogin.setOnClickListener(v -> ingresar());
+        binding.tvRegister.setOnClickListener(v -> startActivity(new Intent(this, RegisterActivity.class)));
+    }
 
-        if (!prefManager.hasRegisteredUser()) {
-            prefManager.saveUser("admin", "12345");
+    private void ingresar() {
+        String correo = binding.etUser.getText().toString().trim();
+        String clave = binding.etPass.getText().toString();
+        if (!Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
+            binding.etUser.setError("Ingresa un correo valido");
+            return;
         }
-
-        binding.btnLogin.setOnClickListener(v -> {
-            String user = binding.etUser.getText().toString();
-            String pass = binding.etPass.getText().toString();
-
-            if (prefManager.validateCredentials(user, pass)) {
-                prefManager.setLoggedIn(true);
-                Intent intent = new Intent(MainActivity.this, HomeActivity.class);
-                startActivity(intent);
-                finish();
-            } else {
-                Toast.makeText(MainActivity.this, "Credenciales incorrectas", Toast.LENGTH_SHORT).show();
-            }
-        });
-
-        binding.tvRegister.setText("¿No tienes cuenta? Registrate");
-        String text = "¿No tienes cuenta? Registrate";
-        android.text.SpannableString spannable = new android.text.SpannableString(text);
-        int start = text.indexOf("Registrate");
-        if (start >= 0) {
-            spannable.setSpan(new android.text.style.ForegroundColorSpan(android.graphics.Color.parseColor("#FF6A00")),
-                    start, start + "Registrate".length(), android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-            spannable.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
-                    start, start + "Registrate".length(), android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (clave.isEmpty()) {
+            binding.etPass.setError("Ingresa tu contraseña");
+            return;
         }
-        binding.tvRegister.setText(spannable);
+        Usuario usuario = usuarios.autenticar(correo, clave);
+        if (usuario == null) {
+            Toast.makeText(this, "Correo o contraseña incorrectos", Toast.LENGTH_LONG).show();
+            return;
+        }
+        prefs.setCurrentUser(usuario.id, usuario.usuario, usuario.email);
+        UsuarioCloudSync.solicitar(this);
+        abrirHome();
+    }
 
-        binding.tvRegister.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, RegisterActivity.class);
-            startActivity(intent);
-        });
+    private void abrirHome() {
+        startActivity(new Intent(this, HomeActivity.class));
+        finish();
     }
 }

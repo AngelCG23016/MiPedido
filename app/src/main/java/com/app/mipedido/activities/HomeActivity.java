@@ -10,7 +10,7 @@ import com.app.mipedido.R;
 import com.app.mipedido.databinding.ActivityHomeBinding;
 import com.app.mipedido.fragments.InicioFragment;
 import com.app.mipedido.fragments.PerfilFragment;
-import com.app.mipedido.fragments.ProductosFragment;
+import com.app.mipedido.fragments.ListaProductosFragment;
 
 public class HomeActivity extends AppCompatActivity {
 
@@ -33,7 +33,7 @@ public class HomeActivity extends AppCompatActivity {
             if (id == R.id.nav_home) {
                 selectedFragment = new InicioFragment();
             } else if (id == R.id.nav_products) {
-                selectedFragment = new ProductosFragment();
+                selectedFragment = new ListaProductosFragment();
             } else if (id == R.id.nav_profile) {
                 selectedFragment = new PerfilFragment();
             }
