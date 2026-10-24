@@ -14,7 +14,7 @@ import java.util.List;
 
 import com.app.mipedido.R;
 
-public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.ProductoViewHolder> {
+public class ProductoAdapterSimple extends RecyclerView.Adapter<ProductoAdapterSimple.ProductoViewHolder> {
 
     private final List<String> listaProductos;
     private final OnItemClickListener onItemClick;
@@ -28,7 +28,7 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
         void onDeleteClick(String item);
     }
 
-    public ProductoAdapter(List<String> listaProductos, OnItemClickListener onItemClick, OnDeleteClickListener onDeleteClick) {
+    public ProductoAdapterSimple(List<String> listaProductos, OnItemClickListener onItemClick, OnDeleteClickListener onDeleteClick) {
         this.listaProductos = listaProductos;
         this.onItemClick = onItemClick;
         this.onDeleteClick = onDeleteClick;
@@ -37,24 +37,12 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
     @NonNull
     @Override
     public ProductoViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_producto, parent, false);
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.fragment_productos, parent, false);
         return new ProductoViewHolder(view);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ProductoViewHolder holder, int position) {
-        String producto = listaProductos.get(position);
-        holder.tvNombre.setText(producto);
-
-        final OnItemClickListener listener = onItemClick;
-        holder.itemView.setOnClickListener(v -> {
-            if (listener != null) listener.onItemClick(producto);
-        });
-
-        final OnDeleteClickListener deleteListener = onDeleteClick;
-        holder.btnEliminar.setOnClickListener(v -> {
-            if (deleteListener != null) deleteListener.onDeleteClick(producto);
-        });
     }
 
     @Override
@@ -68,12 +56,6 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
 
         public ProductoViewHolder(View itemView) {
             super(itemView);
-            tvNombre = itemView.findViewById(R.id.tvNombreProducto);
-            btnEliminar = itemView.findViewById(R.id.btnEliminarProducto);
         }
     }
 }
-
-
-
-

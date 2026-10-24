@@ -34,7 +34,7 @@ public class HomeActivity extends AppCompatActivity {
                 selectedFragment = new InicioFragment();
             } else if (id == R.id.nav_products) {
                 selectedFragment = new ListaProductosFragment();
-            } else if (id == R.id.nav_profile) {
+            } else if (id == R.id.nav_perfil || id == com.app.mipedido.R.id.nav_perfil) {
                 selectedFragment = new PerfilFragment();
             }
 

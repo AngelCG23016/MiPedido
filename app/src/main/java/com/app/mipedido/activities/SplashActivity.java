@@ -22,10 +22,10 @@ public class SplashActivity extends AppCompatActivity {
         PrefManager prefManager = new PrefManager(this);
 
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            if (prefManager.isLoggedIn() && prefManager.hasRegisteredUser()) {
+            if (prefManager.isLoggedIn()) {
                 startActivity(new Intent(SplashActivity.this, HomeActivity.class));
             } else {
-                startActivity(new Intent(SplashActivity.this, MainActivity.class));
+                startActivity(new Intent(SplashActivity.this, WelcomeActivity.class));
             }
             finish();
         }, SPLASH_DELAY);

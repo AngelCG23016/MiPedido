@@ -43,20 +43,35 @@ public class MainActivity extends AppCompatActivity {
     private void ingresar() {
         String correo = binding.etUser.getText().toString().trim();
         String clave = binding.etPass.getText().toString();
-        if (!Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
-            binding.etUser.setError("Ingresa un correo valido");
+        if (correo.isEmpty()) {
+            binding.etUser.setError("Ingresa usuario o correo");
             return;
         }
         if (clave.isEmpty()) {
             binding.etPass.setError("Ingresa tu contraseña");
             return;
         }
-        Usuario usuario = usuarios.autenticar(correo, clave);
+        if (clave.length() < 7) {
+            binding.etPass.setError("Contraseña inválida");
+            return;
+        }
+        Usuario usuario = null;
+        if (Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
+            usuario = usuarios.autenticar(correo, clave);
+        } else {
+            usuario = usuarios.buscar(correo);
+            if (usuario == null) {
+                usuario = usuarios.autenticar(correo, clave);
+            } else if (usuario.passwordHash != null && !usuario.passwordHash.isEmpty()) {
+                usuario = usuarios.autenticar(usuario.email != null && !usuario.email.isEmpty() ? usuario.email : correo, clave);
+            }
+        }
         if (usuario == null) {
             Toast.makeText(this, "Correo o contraseña incorrectos", Toast.LENGTH_LONG).show();
             return;
         }
         prefs.setCurrentUser(usuario.id, usuario.usuario, usuario.email);
+        prefs.setLoggedIn(true);
         UsuarioCloudSync.solicitar(this);
         abrirHome();
     }

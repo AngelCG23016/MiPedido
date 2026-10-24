@@ -22,7 +22,7 @@ import com.app.mipedido.utils.PrefManager;
 public class ProductosFragment extends Fragment {
 
     private RecyclerView rvProductos;
-    private ProductoAdapter adapter;
+    private ProductoAdapterSimple adapter;
     private PrefManager prefManager;
 
     @Override
@@ -56,12 +56,12 @@ public class ProductosFragment extends Fragment {
     private void cargarProductos() {
         List<String> listaProductos = prefManager.getProductList();
 
-        adapter = new ProductoAdapter(listaProductos, new ProductoAdapter.OnItemClickListener() {
+        adapter = new ProductoAdapterSimple(listaProductos, new ProductoAdapterSimple.OnItemClickListener() {
             @Override
             public void onItemClick(String item) {
                 Toast.makeText(getContext(), "Seleccionaste: " + item, Toast.LENGTH_SHORT).show();
             }
-        }, new ProductoAdapter.OnDeleteClickListener() {
+        }, new ProductoAdapterSimple.OnDeleteClickListener() {
             @Override
             public void onDeleteClick(String item) {
                 prefManager.removeProduct(item);
