@@ -7,6 +7,7 @@ import android.widget.EditText;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import com.app.mipedido.R;
+import com.app.mipedido.database.Usuario;
 import com.app.mipedido.database.UsuarioRepository;
 import com.app.mipedido.database.UsuarioCloudSync;
 
@@ -34,39 +35,23 @@ public class RegisterActivity extends AppCompatActivity {
         String email = edtEmail.getText().toString().trim();
         String pass = edtPassword.getText().toString();
         String confirm = edtConfirmar.getText().toString();
-        if (user.isEmpty()) {
-            edtUsuario.setError("Ingrese el usuario");
-            return;
+        if (user.length() < 3) { edtUsuario.setError("Minimo 3 caracteres"); return; }
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) { edtEmail.setError("Correo invalido"); return; }
+        if (pass.length() < 8 || !pass.matches("[a-zA-Z0-9]+")) {
+            edtPassword.setError("Minimo 8 caracteres alfanumericos"); return;
         }
-        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            edtEmail.setError("Correo inválido");
-            return;
-        }
-        if (pass.length() < 7 || !pass.matches("[A-Za-z0-9]+")) {
-            edtPassword.setError("Mínimo 7 caracteres alfanuméricos");
-            return;
-        }
-        if (!pass.equals(confirm)) {
-            edtConfirmar.setError("Las contraseñas no coinciden");
-            return;
-        }
-        if (usuarios.buscar(user) != null) {
-            edtUsuario.setError("Usuario ya registrado");
-            return;
-        }
-        if (usuarios.buscarPorCorreo(email) != null) {
-            edtEmail.setError("Correo ya registrado");
-            return;
-        }
+        if (!pass.equals(confirm)) { edtConfirmar.setError("Las contraseñas no coinciden"); return; }
+        if (usuarios.buscar(user) != null) { edtUsuario.setError("Usuario ya registrado"); return; }
+        if (usuarios.buscarPorCorreo(email) != null) { edtEmail.setError("Correo ya registrado"); return; }
         btnGuardar.setEnabled(false);
-        long id = usuarios.registrar(user, email, pass);
+        long id = usuarios.registrar(user, email, pass, Usuario.ROL_USER);
         btnGuardar.setEnabled(true);
         if (id == -1) {
             Toast.makeText(this, "No se pudo registrar el usuario", Toast.LENGTH_LONG).show();
             return;
         }
         UsuarioCloudSync.solicitar(this);
-        Toast.makeText(this, "Usuario registrado exitosamente", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "Cuenta de cliente registrada exitosamente", Toast.LENGTH_LONG).show();
         finish();
     }
 }

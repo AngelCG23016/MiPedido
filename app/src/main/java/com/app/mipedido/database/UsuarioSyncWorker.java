@@ -32,6 +32,7 @@ public class UsuarioSyncWorker extends Worker {
                 Map<String, Object> datos = new HashMap<>();
                 datos.put("usuario", u.usuario);
                 datos.put("correo", u.email);
+                datos.put("rol", u.rol == null ? Usuario.ROL_USER : u.rol);
                 String documentId = "local_" + deviceId + "_" + u.id;
                 Tasks.await(firestore.collection("usuarios").document(documentId)
                         .set(datos, SetOptions.merge()), 25, TimeUnit.SECONDS);

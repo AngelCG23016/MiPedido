@@ -20,9 +20,9 @@ import java.util.ArrayList;
 
 import com.app.mipedido.Adapter.ProductoAdapter;
 import com.app.mipedido.database.Producto;
-import com.app.mipedido.database.ProductoDAO;
 import com.app.mipedido.database.ProductoRepository;
 import com.app.mipedido.databinding.FragmentListaProductosBinding;
+import com.app.mipedido.utils.PrefManager;
 
 public class ListaProductosFragment extends Fragment {
 
@@ -64,52 +64,41 @@ public class ListaProductosFragment extends Fragment {
         binding.chipChalecos.setOnClickListener(
                 v -> filtrarCategoria("Chalecos"));
 
-        FloatingActionButton fab = new FloatingActionButton(requireContext());
-        fab.setImageResource(com.app.mipedido.R.drawable.ic_add_24);
-        FrameLayout contenedor = new FrameLayout(requireContext());
-        View contenido = binding.getRoot();
-        android.view.ViewParent padre = contenido.getParent();
-        if (padre instanceof android.view.ViewGroup) ((android.view.ViewGroup) padre).removeView(contenido);
-        contenedor.addView(contenido, new FrameLayout.LayoutParams(-1, -1));
-        FrameLayout.LayoutParams fabParams = new FrameLayout.LayoutParams(
-                (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 56, getResources().getDisplayMetrics()),
-                (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 56, getResources().getDisplayMetrics()),
-                Gravity.BOTTOM | Gravity.END);
-        fabParams.setMargins(16, 16, 24, 24);
-        contenedor.addView(fab, fabParams);
-        fab.setOnClickListener(v -> requireActivity().getSupportFragmentManager()
-                .beginTransaction().replace(com.app.mipedido.R.id.fragment_container, new AgregarProductoFragment())
-                .addToBackStack("productos").commit());
+        PrefManager prefs = new PrefManager(requireContext());
+        if (prefs.isAdmin()) {
+            FloatingActionButton fab = new FloatingActionButton(requireContext());
+            fab.setImageResource(com.app.mipedido.R.drawable.ic_add_24);
+            FrameLayout contenedor = new FrameLayout(requireContext());
+            View contenido = binding.getRoot();
+            android.view.ViewParent padre = contenido.getParent();
+            if (padre instanceof android.view.ViewGroup) ((android.view.ViewGroup) padre).removeView(contenido);
+            contenedor.addView(contenido, new FrameLayout.LayoutParams(-1, -1));
+            FrameLayout.LayoutParams fabParams = new FrameLayout.LayoutParams(
+                    (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 56, getResources().getDisplayMetrics()),
+                    (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 56, getResources().getDisplayMetrics()),
+                    Gravity.BOTTOM | Gravity.END);
+            fabParams.setMargins(16, 16, 24, 24);
+            contenedor.addView(fab, fabParams);
+            fab.setOnClickListener(v -> requireActivity().getSupportFragmentManager()
+                    .beginTransaction().replace(com.app.mipedido.R.id.fragment_container, new AgregarProductoFragment())
+                    .addToBackStack("productos").commit());
+            cargarProductos();
+            binding.etBuscar.addTextChangedListener(textWatcher());
+            return contenedor;
+        }
         cargarProductos();
-        binding.etBuscar.addTextChangedListener(
-                new TextWatcher() {
+        binding.etBuscar.addTextChangedListener(textWatcher());
+        return binding.getRoot();
+    }
 
-                    @Override
-                    public void beforeTextChanged(
-                            CharSequence s,
-                            int start,
-                            int count,
-                            int after) {
-                    }
-
-                    @Override
-                    public void onTextChanged(
-                            CharSequence s,
-                            int start,
-                            int before,
-                            int count) {
-
-                        buscarProductos(
-                                s.toString()
-                        );
-                    }
-
-                    @Override
-                    public void afterTextChanged(
-                            Editable s) {
-                    }
-                });
-        return contenedor;
+    private TextWatcher textWatcher() {
+        return new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                buscarProductos(s.toString());
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        };
     }
 
     @Override

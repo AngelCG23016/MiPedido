@@ -15,4 +15,5 @@ public interface UsuarioDAO {
     @Query("SELECT * FROM usuarios WHERE id = :id LIMIT 1") Usuario porId(int id);
     @Query("SELECT * FROM usuarios") List<Usuario> todos();
     @Query("SELECT COUNT(*) FROM usuarios") int contar();
+    @Query("SELECT * FROM usuarios WHERE UPPER(rol) = 'ADMIN' LIMIT 1") Usuario primerAdmin();
 }
