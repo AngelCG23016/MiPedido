@@ -54,7 +54,7 @@ public class PerfilFragment extends Fragment {
     private void cargar() {
         Usuario u = repo.porId(prefs.getCurrentUserId());
         if (u == null) return;
-        nombre.setText(u.usuario);
+        nombre.setText(u.usuario + " (" + (u.esAdmin() ? "Administrador" : "Cliente") + ")");
         usuario.setText(u.usuario);
         email.setText(u.email);
         correo.setText(u.email);
@@ -68,21 +68,18 @@ public class PerfilFragment extends Fragment {
         int pad = (int) (20 * getResources().getDisplayMetrics().density);
         cont.setPadding(pad, 0, pad, 0);
         EditText user = new EditText(requireContext());
-        user.setHint("Nombre completo"); user.setSingleLine(true); user.setText(actual.usuario);
+        user.setHint("Usuario"); user.setSingleLine(true); user.setText(actual.usuario);
         EditText mail = new EditText(requireContext());
         mail.setHint("Correo electronico"); mail.setSingleLine(true);
         mail.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         mail.setText(actual.email);
         EditText pass = new EditText(requireContext());
-        pass.setHint("Nueva contraseña");
+        pass.setHint("Nueva contraseña (opcional)");
         pass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        EditText passConfirm = new EditText(requireContext());
-        passConfirm.setHint("Confirmar nueva contraseña");
-        passConfirm.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        cont.addView(user); cont.addView(mail); cont.addView(pass); cont.addView(passConfirm);
+        cont.addView(user); cont.addView(mail); cont.addView(pass);
 
         AlertDialog dialog = new AlertDialog.Builder(requireContext())
-            .setTitle("Perfil de Usuario").setView(cont)
+            .setTitle("Editar perfil").setView(cont)
             .setNegativeButton("Cancelar", null)
             .setPositiveButton("Guardar", null).create();
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
@@ -90,14 +87,11 @@ public class PerfilFragment extends Fragment {
                 String n = user.getText().toString().trim();
                 String e = mail.getText().toString().trim();
                 String p = pass.getText().toString();
-                String pc = passConfirm.getText().toString();
-                if (n.isEmpty()) { user.setError("Ingrese el usuario"); return; }
-                if (!Patterns.EMAIL_ADDRESS.matcher(e).matches()) { mail.setError("Correo inválido"); return; }
-                if (p.isEmpty()) { pass.setError("Ingrese la nueva contraseña"); return; }
-                if (p.length() < 7 || !p.matches("[A-Za-z0-9]+")) {
-                    pass.setError("Mínimo 7 caracteres alfanuméricos"); return;
+                if (n.length() < 3) { user.setError("Minimo 3 caracteres"); return; }
+                if (!Patterns.EMAIL_ADDRESS.matcher(e).matches()) { mail.setError("Correo invalido"); return; }
+                if (!p.isEmpty() && (p.length() < 8 || !p.matches("[a-zA-Z0-9]+"))) {
+                    pass.setError("Minimo 8 caracteres alfanumericos"); return;
                 }
-                if (!p.equals(pc)) { passConfirm.setError("Las contraseñas no coinciden"); return; }
                 Usuario otro = repo.buscar(n);
                 if (otro != null && otro.id != actual.id) { user.setError("Usuario ya utilizado"); return; }
                 Usuario mismoCorreo = repo.buscarPorCorreo(e);
@@ -109,16 +103,15 @@ public class PerfilFragment extends Fragment {
                     .setMessage("¿Desea guardar los cambios realizados en su perfil?")
                     .setPositiveButton("Guardar", (confirmacion, which) -> {
                         if (!repo.actualizar(actual.id, n, e, p)) {
-                            aviso("No se pudieron actualizar los datos"); return;
+                            aviso("No se pudieron actualizar los datos en SQLite"); return;
                         }
                         prefs.setCurrentUser(actual.id, n, e);
-                        prefs.setLoggedIn(true);
                         cargar();
                         dialog.dismiss();
                         UsuarioCloudSync.solicitar(requireContext());
                         new AlertDialog.Builder(requireContext())
                             .setTitle("Actualización exitosa")
-                            .setMessage("Perfil actualizado correctamente")
+                            .setMessage("El perfil se actualizo correctamente. La sincronizacion con Firestore se hara cuando haya conexion")
                             .setPositiveButton("Aceptar", null).show();
                     })
                     .setNegativeButton("Cancelar", null).show();

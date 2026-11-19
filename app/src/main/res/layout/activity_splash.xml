@@ -17,7 +17,7 @@
             android:layout_width="140dp"
             android:layout_height="140dp"
             android:contentDescription="@string/app_name"
-            android:src="@mipmap/ic_launcher" />
+            android:src="@drawable/ic_splash_logo" />
 
         <TextView
             android:id="@+id/tvAppNameSplash"

@@ -8,9 +8,15 @@ import androidx.fragment.app.Fragment;
 import com.app.mipedido.R;
 
 import com.app.mipedido.databinding.ActivityHomeBinding;
+import com.app.mipedido.fragments.CarritoFragment;
 import com.app.mipedido.fragments.InicioFragment;
+import com.app.mipedido.fragments.MisPedidosFragment;
 import com.app.mipedido.fragments.PerfilFragment;
 import com.app.mipedido.fragments.ListaProductosFragment;
+import com.app.mipedido.utils.PrefManager;
+
+import com.app.mipedido.fragments.AdminPedidosFragment;
+import com.app.mipedido.database.PedidoCloudSync;
 
 public class HomeActivity extends AppCompatActivity {
 
@@ -21,6 +27,11 @@ public class HomeActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityHomeBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        PedidoCloudSync.solicitar(this);
+
+        PrefManager prefs = new PrefManager(this);
+        binding.bottomNavigation.getMenu().clear();
+        binding.bottomNavigation.inflateMenu(prefs.isAdmin() ? R.menu.home_menu_admin : R.menu.home_menu);
 
         if (savedInstanceState == null) {
             loadFragment(new InicioFragment());
@@ -34,7 +45,13 @@ public class HomeActivity extends AppCompatActivity {
                 selectedFragment = new InicioFragment();
             } else if (id == R.id.nav_products) {
                 selectedFragment = new ListaProductosFragment();
-            } else if (id == R.id.nav_perfil || id == com.app.mipedido.R.id.nav_perfil) {
+            } else if (id == R.id.nav_cart) {
+                selectedFragment = new CarritoFragment();
+            } else if (id == R.id.nav_orders) {
+                selectedFragment = new MisPedidosFragment();
+            } else if (id == R.id.nav_admin_orders) {
+                selectedFragment = new AdminPedidosFragment();
+            } else if (id == R.id.nav_profile) {
                 selectedFragment = new PerfilFragment();
             }
 
@@ -51,5 +68,13 @@ public class HomeActivity extends AppCompatActivity {
                 .beginTransaction()
                 .replace(R.id.fragment_container, fragment)
                 .commit();
+    }
+
+    public void irACarrito() {
+        binding.bottomNavigation.setSelectedItemId(R.id.nav_cart);
+    }
+
+    public void irAPedidos() {
+        binding.bottomNavigation.setSelectedItemId(R.id.nav_orders);
     }
 }

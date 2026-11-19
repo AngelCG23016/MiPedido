@@ -31,4 +31,17 @@ public interface ProductoDAO {
             "OR sku LIKE '%' || :texto || '%' " +
             "OR categoria LIKE '%' || :texto || '%'")
     List<Producto> buscar(String texto);
+
+    @Query(
+            "UPDATE productos " +
+                    "SET stock = stock - :cantidad " +
+                    "WHERE id = :productoId " +
+                    "AND stock >= :cantidad " +
+                    "AND :cantidad > 0"
+    )
+    int descontarStock(
+            int productoId,
+            int cantidad
+    );
+
 }

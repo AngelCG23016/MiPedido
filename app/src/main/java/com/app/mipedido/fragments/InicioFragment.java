@@ -26,7 +26,8 @@ public class InicioFragment extends Fragment {
         TextView tvCountProductos = view.findViewById(R.id.tvCountProductos);
         String usuario = prefManager.getUsuario();
         if (!usuario.isEmpty()) {
-            tvBienvenida.setText(getString(R.string.bienvenida_usuario, usuario));
+            String etiqueta = prefManager.isAdmin() ? "administrador" : "cliente";
+            tvBienvenida.setText("Hola, " + usuario + " (" + etiqueta + ")");
         } else {
             tvBienvenida.setText(getString(R.string.bienvenida_default));
         }
@@ -51,7 +52,6 @@ public class InicioFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        PrefManager prefManager = new PrefManager(requireContext());
         View v = getView();
         if (v != null) {
             TextView tvCount = v.findViewById(R.id.tvCountProductos);

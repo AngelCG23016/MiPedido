@@ -22,15 +22,13 @@ public class MainActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         prefs = new PrefManager(this);
         usuarios = new UsuarioRepository(this);
+        prefs.clearLegacyPassword();
 
-        String legacy = prefs.getLegacyPassword();
-        if (!legacy.isEmpty() && !prefs.getUsuario().isEmpty()) {
-            if (usuarios.buscar(prefs.getUsuario()) == null) {
-                usuarios.registrar(prefs.getUsuario(), prefs.getEmail(), legacy);
-            }
-            prefs.clearLegacyPassword();
-        }
         if (prefs.isLoggedIn() && usuarios.porId(prefs.getCurrentUserId()) != null) {
+            Usuario actual = usuarios.porId(prefs.getCurrentUserId());
+            if (actual != null) {
+                prefs.setCurrentUser(actual.id, actual.usuario, actual.email, actual.rol);
+            }
             UsuarioCloudSync.solicitar(this);
             abrirHome();
             return;
@@ -43,35 +41,20 @@ public class MainActivity extends AppCompatActivity {
     private void ingresar() {
         String correo = binding.etUser.getText().toString().trim();
         String clave = binding.etPass.getText().toString();
-        if (correo.isEmpty()) {
-            binding.etUser.setError("Ingresa usuario o correo");
+        if (!Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
+            binding.etUser.setError("Ingresa un correo valido");
             return;
         }
         if (clave.isEmpty()) {
             binding.etPass.setError("Ingresa tu contraseña");
             return;
         }
-        if (clave.length() < 7) {
-            binding.etPass.setError("Contraseña inválida");
-            return;
-        }
-        Usuario usuario = null;
-        if (Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
-            usuario = usuarios.autenticar(correo, clave);
-        } else {
-            usuario = usuarios.buscar(correo);
-            if (usuario == null) {
-                usuario = usuarios.autenticar(correo, clave);
-            } else if (usuario.passwordHash != null && !usuario.passwordHash.isEmpty()) {
-                usuario = usuarios.autenticar(usuario.email != null && !usuario.email.isEmpty() ? usuario.email : correo, clave);
-            }
-        }
+        Usuario usuario = usuarios.autenticar(correo, clave);
         if (usuario == null) {
             Toast.makeText(this, "Correo o contraseña incorrectos", Toast.LENGTH_LONG).show();
             return;
         }
-        prefs.setCurrentUser(usuario.id, usuario.usuario, usuario.email);
-        prefs.setLoggedIn(true);
+        prefs.setCurrentUser(usuario.id, usuario.usuario, usuario.email, usuario.rol);
         UsuarioCloudSync.solicitar(this);
         abrirHome();
     }

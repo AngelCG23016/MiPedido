@@ -9,8 +9,6 @@
     android:background="?attr/colorSurface"
     android:fitsSystemWindows="true">
 
-    <!-- Toolbar -->
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
@@ -31,7 +29,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:text="Detalle Producto"
+            android:text="Detalle producto"
             android:textColor="?attr/colorOnPrimary"
             android:textSize="20sp"
             android:textStyle="bold"/>
@@ -48,17 +46,13 @@
             android:orientation="vertical"
             android:padding="20dp">
 
-            <!-- Imagen -->
-
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/imgProducto"
-                android:layout_width="150dp"
-                android:layout_height="150dp"
+                android:layout_width="180dp"
+                android:layout_height="180dp"
                 android:layout_gravity="center"
                 android:scaleType="centerCrop"
                 app:shapeAppearanceOverlay="@style/CircularImageView"/>
-
-            <!-- Nombre -->
 
             <TextView
                 android:id="@+id/tvNombre"
@@ -66,127 +60,73 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:layout_marginTop="16dp"
-                android:textSize="28sp"
+                android:textSize="26sp"
                 android:textStyle="bold"
                 android:textColor="?attr/colorOnSurface"/>
-
-            <!-- SKU -->
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="SKU"
-                android:textColor="?attr/colorOutline"
-                android:textStyle="bold"
-                android:textSize="12sp"/>
-
-            <TextView
-                android:id="@+id/tvSku"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="18sp"
-                android:paddingBottom="16dp"/>
-
-            <!-- Categoria -->
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="CATEGORÍA"
-                android:textColor="?attr/colorOutline"
-                android:textStyle="bold"
-                android:textSize="12sp"/>
-
-            <TextView
-                android:id="@+id/tvCategoria"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="18sp"
-                android:paddingBottom="16dp"/>
-
-            <!-- Precio -->
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="PRECIO"
-                android:textColor="?attr/colorOutline"
-                android:textStyle="bold"
-                android:textSize="12sp"/>
 
             <TextView
                 android:id="@+id/tvPrecio"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="18sp"
-                android:paddingBottom="16dp"/>
+                android:gravity="center"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/elegant_secondary"
+                android:textSize="22sp"
+                android:textStyle="bold"/>
 
-            <!-- Stock -->
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="CATEGORIA" android:textColor="?attr/colorOutline" android:textStyle="bold" android:textSize="12sp"/>
+            <TextView android:id="@+id/tvCategoria" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorOnSurface" android:textSize="16sp" android:paddingBottom="12dp"/>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="STOCK"
-                android:textColor="?attr/colorOutline"
-                android:textStyle="bold"
-                android:textSize="12sp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="DISPONIBILIDAD" android:textColor="?attr/colorOutline" android:textStyle="bold" android:textSize="12sp"/>
+            <TextView android:id="@+id/tvEstado" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorOnSurface" android:textSize="16sp"/>
+            <TextView android:id="@+id/tvStock" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorOutline" android:textSize="14sp" android:paddingBottom="12dp"/>
 
-            <TextView
-                android:id="@+id/tvStock"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="18sp"
-                android:paddingBottom="16dp"/>
-
-            <!-- Estado -->
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="ESTADO"
-                android:textColor="?attr/colorOutline"
-                android:textStyle="bold"
-                android:textSize="12sp"/>
-
-            <TextView
-                android:id="@+id/tvEstado"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="18sp"/>
-
-            <!-- Botones -->
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="SKU" android:textColor="?attr/colorOutline" android:textStyle="bold" android:textSize="12sp"/>
+            <TextView android:id="@+id/tvSku" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorOnSurface" android:textSize="16sp" android:paddingBottom="16dp"/>
 
             <LinearLayout
+                android:id="@+id/layoutCompraCliente"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TALLA" android:textColor="?attr/colorOutline" android:textStyle="bold" android:textSize="12sp"/>
+                <com.google.android.material.chip.ChipGroup android:id="@+id/chipTallas" android:layout_width="match_parent" android:layout_height="wrap_content" app:singleSelection="true">
+                    <com.google.android.material.chip.Chip android:id="@+id/tallaS" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="S"/>
+                    <com.google.android.material.chip.Chip android:id="@+id/tallaM" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="M"/>
+                    <com.google.android.material.chip.Chip android:id="@+id/tallaL" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="L"/>
+                    <com.google.android.material.chip.Chip android:id="@+id/tallaXL" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="XL"/>
+                </com.google.android.material.chip.ChipGroup>
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="COLOR" android:textColor="?attr/colorOutline" android:textStyle="bold" android:textSize="12sp"/>
+                <com.google.android.material.chip.ChipGroup android:id="@+id/chipColores" android:layout_width="match_parent" android:layout_height="wrap_content" app:singleSelection="true">
+                    <com.google.android.material.chip.Chip android:id="@+id/colorNegro" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Negro"/>
+                    <com.google.android.material.chip.Chip android:id="@+id/colorBlanco" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Blanco"/>
+                    <com.google.android.material.chip.Chip android:id="@+id/colorAzul" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Azul"/>
+                </com.google.android.material.chip.ChipGroup>
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="CANTIDAD" android:textColor="?attr/colorOutline" android:textStyle="bold" android:textSize="12sp"/>
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:layout_marginTop="4dp">
+                    <ImageButton android:id="@+id/btnMenosDetalle" android:layout_width="40dp" android:layout_height="40dp" android:background="?attr/selectableItemBackgroundBorderless" android:src="@android:drawable/ic_media_previous"/>
+                    <TextView android:id="@+id/tvCantidadDetalle" android:layout_width="40dp" android:layout_height="wrap_content" android:gravity="center" android:text="1" android:textSize="18sp" android:textStyle="bold"/>
+                    <ImageButton android:id="@+id/btnMasDetalle" android:layout_width="40dp" android:layout_height="40dp" android:background="?attr/selectableItemBackgroundBorderless" android:src="@android:drawable/ic_media_next"/>
+                </LinearLayout>
+
+                <Button android:id="@+id/btnAgregarCarrito" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="18dp" android:text="Agregar al carrito"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/layoutAdmin"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:layout_marginTop="24dp">
 
-                <Button
-                    android:id="@+id/btnEditar"
-                    android:layout_width="0dp"
-                    android:layout_height="55dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="8dp"
-                    android:text="Editar"/>
-
-                <Button
-                    android:id="@+id/btnEliminar"
-                    android:layout_width="0dp"
-                    android:layout_height="55dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="8dp"
-                    android:text="Eliminar"/>
+                <Button android:id="@+id/btnEditar" android:layout_width="0dp" android:layout_height="55dp" android:layout_weight="1" android:layout_marginEnd="8dp" android:text="Editar"/>
+                <Button android:id="@+id/btnEliminar" android:layout_width="0dp" android:layout_height="55dp" android:layout_weight="1" android:layout_marginStart="8dp" android:text="Eliminar"/>
             </LinearLayout>
 
         </LinearLayout>
-
     </ScrollView>
-
 </LinearLayout>

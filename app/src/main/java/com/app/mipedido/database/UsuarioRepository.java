@@ -29,11 +29,24 @@ public class UsuarioRepository {
     public java.util.List<Usuario> todos() { return dao.todos(); }
     public int contar() { return dao.contar(); }
     public Usuario porId(int id) { return dao.porId(id); }
+    public Usuario primerAdmin() { return dao.primerAdmin(); }
+
+
     public long registrar(String nombre, String email, String clave) {
+        return registrar(nombre, email, clave, Usuario.ROL_USER);
+    }
+
+
+    public long registrar(String nombre, String email, String clave, String rol) {
         if (buscar(nombre) != null || buscarPorCorreo(email) != null) return -1;
-        Usuario u = new Usuario(); u.usuario = nombre; u.email = email; asignarClave(u, clave);
+        Usuario u = new Usuario();
+        u.usuario = nombre;
+        u.email = email;
+        u.rol = Usuario.ROL_ADMIN.equalsIgnoreCase(rol) ? Usuario.ROL_ADMIN : Usuario.ROL_USER;
+        asignarClave(u, clave);
         return dao.insertar(u);
     }
+
     public Usuario autenticar(String correo, String clave) {
         Usuario u = buscarPorCorreo(correo);
         if (u == null) return null;
@@ -41,6 +54,7 @@ public class UsuarioRepository {
         String candidate = hash(clave, salt);
         return MessageDigest.isEqual(Base64.getDecoder().decode(candidate), Base64.getDecoder().decode(u.passwordHash)) ? u : null;
     }
+
     public boolean actualizar(int id, String nombre, String email, String nuevaClave) {
         Usuario u = porId(id); if (u == null) return false;
         Usuario otro = buscar(nombre); if (otro != null && otro.id != id) return false;

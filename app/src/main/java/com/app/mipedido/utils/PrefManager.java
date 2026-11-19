@@ -3,12 +3,15 @@ package com.app.mipedido.utils;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import com.app.mipedido.database.Usuario;
+
 public class PrefManager {
 
     private static final String PREF_NAME = "LoginPrefs";
     private static final String KEY_USER = "user";
     private static final String KEY_PASS = "pass";
     private static final String KEY_EMAIL = "email";
+    private static final String KEY_ROLE = "role";
     private static final String KEY_LOGGED_IN = "logged_in";
     private static final String KEY_PRODUCT_LIST = "product_list";
 
@@ -18,13 +21,19 @@ public class PrefManager {
         this.pref = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
     }
 
-    public void setCurrentUser(int id, String nombre, String email) {
+    public void setCurrentUser(int id, String nombre, String email, String rol) {
         pref.edit().putInt("current_user_id", id).putString(KEY_USER, nombre)
-            .putString(KEY_EMAIL, email).putBoolean(KEY_LOGGED_IN, true)
-            .remove(KEY_PASS).apply();
+            .putString(KEY_EMAIL, email).putString(KEY_ROLE, normalizarRol(rol))
+            .putBoolean(KEY_LOGGED_IN, true).remove(KEY_PASS).apply();
+    }
+
+    public void setCurrentUser(int id, String nombre, String email) {
+        setCurrentUser(id, nombre, email, pref.getString(KEY_ROLE, Usuario.ROL_USER));
     }
 
     public int getCurrentUserId() { return pref.getInt("current_user_id", -1); }
+    public String getRole() { return normalizarRol(pref.getString(KEY_ROLE, Usuario.ROL_USER)); }
+    public boolean isAdmin() { return Usuario.ROL_ADMIN.equalsIgnoreCase(getRole()); }
 
     public void clearLegacyPassword() { pref.edit().remove(KEY_PASS).apply(); }
 
@@ -68,7 +77,12 @@ public class PrefManager {
     public void logout() {
         SharedPreferences.Editor editor = pref.edit();
         editor.putBoolean(KEY_LOGGED_IN, false);
+        editor.remove(KEY_ROLE);
         editor.apply();
+    }
+
+    private String normalizarRol(String rol) {
+        return Usuario.ROL_ADMIN.equalsIgnoreCase(rol) ? Usuario.ROL_ADMIN : Usuario.ROL_USER;
     }
 
     public boolean validateCredentials(String user, String pass) {

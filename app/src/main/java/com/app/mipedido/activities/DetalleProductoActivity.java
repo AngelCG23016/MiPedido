@@ -3,6 +3,8 @@ package com.app.mipedido.activities;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -11,11 +13,15 @@ import com.app.mipedido.R;
 import com.app.mipedido.database.Producto;
 import com.app.mipedido.database.ProductoRepository;
 import com.app.mipedido.databinding.ActivityDetalleProductoBinding;
+import com.app.mipedido.utils.CartManager;
+import com.app.mipedido.utils.PrefManager;
+import com.google.android.material.chip.Chip;
 
 public class DetalleProductoActivity extends AppCompatActivity {
 
     private ActivityDetalleProductoBinding binding;
     private Producto producto;
+    private int cantidad = 1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,30 +43,33 @@ public class DetalleProductoActivity extends AppCompatActivity {
 
         producto = repository.obtenerPorId(id);
 
-        if(producto != null){
+        if (producto != null) {
             cargar();
         }
 
-        binding.btnEliminar.setOnClickListener(
-                v -> eliminar()
-        );
+        PrefManager prefs = new PrefManager(this);
+        boolean admin = prefs.isAdmin();
+        binding.layoutAdmin.setVisibility(admin ? View.VISIBLE : View.GONE);
+        binding.layoutCompraCliente.setVisibility(admin ? View.GONE : View.VISIBLE);
 
-        binding.btnVolver.setOnClickListener(
-                v -> finish()
-        );
+        binding.btnMenosDetalle.setOnClickListener(v -> {
+            if (cantidad > 1) {
+                cantidad--;
+                binding.tvCantidadDetalle.setText(String.valueOf(cantidad));
+            }
+        });
+        binding.btnMasDetalle.setOnClickListener(v -> {
+            if (producto != null && cantidad < Math.max(1, producto.getStock())) {
+                cantidad++;
+                binding.tvCantidadDetalle.setText(String.valueOf(cantidad));
+            }
+        });
+        binding.btnAgregarCarrito.setOnClickListener(v -> agregarAlCarrito());
 
+        binding.btnEliminar.setOnClickListener(v -> eliminar());
         binding.btnEditar.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    this,
-                    EditarProductoActivity.class
-            );
-
-            intent.putExtra(
-                    "id",
-                    producto.getId()
-            );
-
+            Intent intent = new Intent(this, EditarProductoActivity.class);
+            intent.putExtra("id", producto.getId());
             startActivity(intent);
         });
     }
@@ -86,53 +95,95 @@ public class DetalleProductoActivity extends AppCompatActivity {
     }
 
     private void cargar() {
-
-        binding.tvNombre.setText(
-                producto.getNombre()
-        );
-
-        binding.tvSku.setText(
-                producto.getSku()
-        );
-
-        binding.tvCategoria.setText(
-                producto.getCategoria()
-        );
-
-        binding.tvPrecio.setText(
-                "$" + producto.getPrecio()
-        );
-
-        binding.tvStock.setText(
-                String.valueOf(producto.getStock())
-        );
-
-        binding.tvEstado.setText(
-                producto.getEstado()
-        );
+        binding.tvNombre.setText(producto.getNombre());
+        binding.tvSku.setText(producto.getSku());
+        binding.tvCategoria.setText(producto.getCategoria());
+        binding.tvPrecio.setText(String.format(java.util.Locale.getDefault(), "$%.2f", producto.getPrecio()));
+        binding.tvStock.setText(producto.getStock() + " unidades");
+        binding.tvEstado.setText(producto.getEstado());
+        binding.tvCantidadDetalle.setText(String.valueOf(cantidad));
+        binding.btnAgregarCarrito.setEnabled(producto.getStock() > 0);
+        if (producto.getStock() <= 0) binding.btnAgregarCarrito.setText("Producto agotado");
 
         try {
-
-            if(producto.getImagen() != null &&
-                    !producto.getImagen().isEmpty()) {
-
-                binding.imgProducto.setImageURI(
-                        Uri.parse(producto.getImagen())
-                );
-
+            if (producto.getImagen() != null && !producto.getImagen().isEmpty()) {
+                binding.imgProducto.setImageURI(Uri.parse(producto.getImagen()));
             } else {
-
-                binding.imgProducto.setImageResource(
-                        R.drawable.ic_inventory_24
-                );
+                binding.imgProducto.setImageResource(R.drawable.ic_inventory_24);
             }
-
-        } catch (Exception e){
-
-            binding.imgProducto.setImageResource(
-                    R.drawable.ic_inventory_24
-            );
+        } catch (Exception e) {
+            binding.imgProducto.setImageResource(R.drawable.ic_inventory_24);
         }
+    }
+
+
+    private void agregarAlCarrito() {
+
+        if (producto == null) return;
+
+        ProductoRepository repository =
+                new ProductoRepository(this);
+
+        Producto actualizado =
+                repository.obtenerPorId(producto.getId());
+
+        if (actualizado == null ||
+                actualizado.getStock() <= 0) {
+
+            Toast.makeText(
+                    this,
+                    "Producto no disponible",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            return;
+        }
+
+        String talla = textoChip(
+                binding.chipTallas.getCheckedChipId()
+        );
+
+        String color = textoChip(
+                binding.chipColores.getCheckedChipId()
+        );
+
+        CartManager cart = new CartManager(this);
+
+        boolean agregado = cart.add(
+                actualizado.getId(),
+                actualizado.getNombre(),
+                actualizado.getPrecio(),
+                cantidad,
+                actualizado.getImagen(),
+                talla,
+                color
+        );
+
+        if (!agregado) {
+
+            Toast.makeText(
+                    this,
+                    "No hay suficientes unidades disponibles",
+                    Toast.LENGTH_LONG
+            ).show();
+
+            return;
+        }
+
+        Toast.makeText(
+                this,
+                "Producto agregado al carrito",
+                Toast.LENGTH_SHORT
+        ).show();
+
+        finish();
+    }
+
+
+    private String textoChip(int id) {
+        if (id == View.NO_ID) return "";
+        Chip chip = binding.getRoot().findViewById(id);
+        return chip == null ? "" : chip.getText().toString();
     }
 
     private void eliminar() {

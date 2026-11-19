@@ -1,3 +1,4 @@
+
 package com.app.mipedido.activities;
 
 import android.content.Intent;
@@ -8,6 +9,8 @@ import android.os.Looper;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.app.mipedido.R;
+import com.app.mipedido.database.UsuarioCloudSync;
+import com.app.mipedido.database.UsuarioRepository;
 import com.app.mipedido.utils.PrefManager;
 
 public class SplashActivity extends AppCompatActivity {
@@ -19,15 +22,27 @@ public class SplashActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
 
-        PrefManager prefManager = new PrefManager(this);
+        PrefManager prefs = new PrefManager(this);
+        UsuarioRepository usuarios = new UsuarioRepository(this);
+        UsuarioCloudSync.solicitar(this);
+
 
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            if (prefManager.isLoggedIn()) {
-                startActivity(new Intent(SplashActivity.this, HomeActivity.class));
+            Intent intent;
+
+            if (prefs.isLoggedIn()
+                    && usuarios.porId(prefs.getCurrentUserId()) != null) {
+
+                intent = new Intent(this, HomeActivity.class);
+
             } else {
-                startActivity(new Intent(SplashActivity.this, WelcomeActivity.class));
+                prefs.logout();
+                intent = new Intent(this, WelcomeActivity.class);
             }
+
+            startActivity(intent);
             finish();
         }, SPLASH_DELAY);
+
     }
 }
