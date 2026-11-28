@@ -25,12 +25,26 @@ import com.app.mipedido.utils.OrderStore;
 import java.util.List;
 import java.util.Locale;
 
+import com.app.mipedido.database.PedidoRepository;
+
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+
+import com.app.mipedido.api.ApiSession;
+
+import java.util.ArrayList;
+
 public class CarritoFragment extends Fragment {
     private CartManager cart;
     private OrderStore orders;
     private RecyclerView rv;
     private TextView tvVacio, tvTotal, tvItems;
     private View cardResumen;
+
+    private Button btnConfirmar;
+    private static final java.util.concurrent.atomic.AtomicBoolean
+            procesandoPedido = new java.util.concurrent.atomic.AtomicBoolean(false);
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -42,10 +56,18 @@ public class CarritoFragment extends Fragment {
         tvTotal = v.findViewById(R.id.tvTotalCarrito);
         tvItems = v.findViewById(R.id.tvItemsCarrito);
         cardResumen = v.findViewById(R.id.cardResumen);
-        Button confirmar = v.findViewById(R.id.btnConfirmarPedido);
+        btnConfirmar = v.findViewById(R.id.btnConfirmarPedido);
         rv.setLayoutManager(new LinearLayoutManager(requireContext()));
-        confirmar.setOnClickListener(b -> confirmarPedido());
+        btnConfirmar.setOnClickListener(b -> confirmarPedido());
         render();
+
+        btnConfirmar.setEnabled(!procesandoPedido.get());
+
+        btnConfirmar.setText(
+                procesandoPedido.get()
+                        ? "Procesando pedido..."
+                        : "Confirmar pedido"
+        );
         return v;
     }
 
@@ -62,21 +84,131 @@ public class CarritoFragment extends Fragment {
         rv.setAdapter(new Adapter(items));
     }
 
+
     private void confirmarPedido() {
-        if (cart.items().isEmpty()) return;
+
+        if (procesandoPedido.get()) {
+            return;
+        }
+
+        if (cart.items().isEmpty()) {
+
+            Toast.makeText(
+                    requireContext(),
+                    "El carrito está vacío",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            return;
+        }
+
         new AlertDialog.Builder(requireContext())
                 .setTitle("Confirmar pedido")
-                .setMessage("Total: " + String.format(Locale.getDefault(), "$%.2f", cart.total()) + "\n¿Deseas confirmar tu pedido?")
-                .setPositiveButton("Confirmar", (d, w) -> {
-                    String id = orders.create(cart.items(), cart.total());
-                    cart.clear();
-                    render();
-                    Toast.makeText(requireContext(), "Pedido " + id + " registrado (Pendiente)", Toast.LENGTH_LONG).show();
-                    if (getActivity() instanceof HomeActivity) ((HomeActivity) getActivity()).irAPedidos();
-                })
+                .setMessage(
+                        "Total estimado: " +
+                                String.format(
+                                        Locale.getDefault(),
+                                        "$%.2f",
+                                        cart.total()
+                                ) +
+                                "\nEl servidor verificará el precio y stock."
+                )
+                .setPositiveButton(
+                        "Confirmar",
+                        (dialog, which) -> procesarPedidoApi()
+                )
                 .setNegativeButton("Cancelar", null)
                 .show();
     }
+
+
+    private void procesarPedidoApi() {
+
+        if (!procesandoPedido.compareAndSet(false, true)) {
+            return;
+        }
+
+        final Context contexto =
+                requireContext().getApplicationContext();
+
+        final String sesion =
+                ApiSession.obtenerAutorizacion();
+
+        if (sesion == null) {
+
+            procesandoPedido.set(false);
+
+            Toast.makeText(
+                    contexto,
+                    "Debes iniciar sesión",
+                    Toast.LENGTH_LONG
+            ).show();
+
+            return;
+        }
+
+        final List<CartManager.CartItem> items =
+                new ArrayList<>(cart.items());
+
+        btnConfirmar.setEnabled(false);
+        btnConfirmar.setText("Procesando pedido...");
+
+        new Thread(() -> {
+
+            PedidoRepository repository =
+                    new PedidoRepository(contexto);
+
+            PedidoRepository.Resultado resultado =
+                    repository.confirmar(items);
+
+            new Handler(Looper.getMainLooper()).post(() -> {
+
+                procesandoPedido.set(false);
+
+                if (!sesion.equals(
+                        ApiSession.obtenerAutorizacion()
+                )) {
+                    return;
+                }
+
+                if (resultado.correcto()) {
+                    cart.clear();
+                }
+
+                if (!isAdded() || getView() == null) {
+                    return;
+                }
+
+                render();
+
+                if (!resultado.correcto()) {
+
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle("Información del pedido")
+                            .setMessage(resultado.error)
+                            .setPositiveButton("Aceptar", null)
+                            .show();
+
+                    return;
+                }
+
+                Toast.makeText(
+                        requireContext(),
+                        "Pedido confirmado correctamente",
+                        Toast.LENGTH_LONG
+                ).show();
+
+                if (getActivity() instanceof HomeActivity) {
+
+                    ((HomeActivity) getActivity())
+                            .irAPedidos();
+                }
+            });
+
+        }).start();
+    }
+
+
 
     class Adapter extends RecyclerView.Adapter<Adapter.VH> {
         List<CartManager.CartItem> data;
@@ -97,9 +229,77 @@ public class CarritoFragment extends Fragment {
                 if (it.imagen != null && !it.imagen.isEmpty()) h.img.setImageURI(Uri.parse(it.imagen));
                 else h.img.setImageResource(R.drawable.ic_inventory_24);
             } catch (Exception e) { h.img.setImageResource(R.drawable.ic_inventory_24); }
-            h.mas.setOnClickListener(v -> { int p = h.getAdapterPosition(); if (p != RecyclerView.NO_POSITION) { cart.updateCantidad(p, it.cantidad + 1); render(); } });
-            h.menos.setOnClickListener(v -> { int p = h.getAdapterPosition(); if (p != RecyclerView.NO_POSITION) { cart.updateCantidad(p, it.cantidad - 1); render(); } });
-            h.quitar.setOnClickListener(v -> { int p = h.getAdapterPosition(); if (p != RecyclerView.NO_POSITION) { cart.remove(p); render(); } });
+
+
+            h.mas.setOnClickListener(v -> {
+
+                if (procesandoPedido.get()) {
+                    return;
+                }
+
+                int p = h.getAdapterPosition();
+
+                if (p == RecyclerView.NO_POSITION) {
+                    return;
+                }
+
+                CartManager.CartItem itemActual = data.get(p);
+
+                boolean actualizado = cart.updateCantidad(
+                        p,
+                        itemActual.cantidad + 1
+                );
+
+                if (!actualizado) {
+                    Toast.makeText(
+                            requireContext(),
+                            "No hay más unidades disponibles",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                    return;
+                }
+
+                render();
+            });
+
+            h.menos.setOnClickListener(v -> {
+
+                if (procesandoPedido.get()) {
+                    return;
+                }
+
+                int p = h.getAdapterPosition();
+
+                if (p == RecyclerView.NO_POSITION) {
+                    return;
+                }
+
+                CartManager.CartItem itemActual = data.get(p);
+
+                cart.updateCantidad(
+                        p,
+                        itemActual.cantidad - 1
+                );
+
+                render();
+            });
+
+            h.quitar.setOnClickListener(v -> {
+
+                if (procesandoPedido.get()) {
+                    return;
+                }
+
+                int p = h.getAdapterPosition();
+
+                if (p == RecyclerView.NO_POSITION) {
+                    return;
+                }
+
+                cart.remove(p);
+                render();
+            });
+
         }
         @Override public int getItemCount() { return data.size(); }
         class VH extends RecyclerView.ViewHolder {

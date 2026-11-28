@@ -31,9 +31,11 @@ public class UsuarioRepository {
     public Usuario porId(int id) { return dao.porId(id); }
     public Usuario primerAdmin() { return dao.primerAdmin(); }
 
+
     public long registrar(String nombre, String email, String clave) {
-        return registrar(nombre, email, clave, contar() == 0 ? Usuario.ROL_ADMIN : Usuario.ROL_USER);
+        return registrar(nombre, email, clave, Usuario.ROL_USER);
     }
+
 
     public long registrar(String nombre, String email, String clave, String rol) {
         if (buscar(nombre) != null || buscarPorCorreo(email) != null) return -1;
@@ -62,9 +64,96 @@ public class UsuarioRepository {
         return dao.actualizar(u) == 1;
     }
 
-    public void asegurarAdminInicial() {
-        if (primerAdmin() == null && buscarPorCorreo("admin@mipedido.com") == null) {
-            registrar("admin", "admin@mipedido.com", "Admin1234", Usuario.ROL_ADMIN);
+    public synchronized Usuario vincularCuentaVerificada(
+            String nombre,
+            String correo,
+            String clave,
+            String rolServidor
+    ) {
+        // Este metodo SOLO debe llamarse despues
+        // de verificar el JWT con Flask.
+
+        if (nombre == null || correo == null
+                || clave == null || clave.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Datos de cuenta incompletos"
+            );
         }
+
+        String rol;
+
+        if (Usuario.ROL_ADMIN.equalsIgnoreCase(rolServidor)) {
+            rol = Usuario.ROL_ADMIN;
+        } else if (Usuario.ROL_USER.equalsIgnoreCase(rolServidor)) {
+            rol = Usuario.ROL_USER;
+        } else {
+            throw new IllegalStateException(
+                    "Rol del servidor no reconocido"
+            );
+        }
+
+        Usuario porCorreo = buscarPorCorreo(correo);
+        Usuario porNombre = buscar(nombre);
+
+        // Evitar vincular dos cuentas locales diferentes.
+        if (porCorreo != null && porNombre != null
+                && porCorreo.id != porNombre.id) {
+            throw new IllegalStateException(
+                    "Conflicto entre usuario y correo local"
+            );
+        }
+
+        // Si el nombre ya existe con otro correo,
+        // NO vincular automaticamente.
+        if (porNombre != null && porCorreo == null) {
+            throw new IllegalStateException(
+                    "El nombre pertenece a otra cuenta local"
+            );
+        }
+
+        if (porCorreo != null) {
+
+            // No mezclar cuentas con nombres diferentes.
+            if (!porCorreo.usuario.equalsIgnoreCase(nombre)) {
+                throw new IllegalStateException(
+                        "El correo local pertenece a otro usuario"
+                );
+            }
+
+            // Conservamos el ID local.
+            // Actualizamos el hash usando la contraseña
+            // que Flask acaba de autenticar.
+            asignarClave(porCorreo, clave);
+
+            porCorreo.rol = rol;
+
+            if (dao.actualizar(porCorreo) != 1) {
+                throw new IllegalStateException(
+                        "No se pudo actualizar la cuenta local"
+                );
+            }
+
+            return dao.porId(porCorreo.id);
+        }
+
+        // Cuenta válida en Flask que no existe en Room.
+        Usuario nuevo = new Usuario();
+
+        nuevo.usuario = nombre;
+        nuevo.email = correo;
+        nuevo.rol = rol;
+
+        asignarClave(nuevo, clave);
+
+        long id = dao.insertar(nuevo);
+
+        if (id <= 0) {
+            throw new IllegalStateException(
+                    "No se pudo crear la copia local"
+            );
+        }
+
+        return dao.porId((int) id);
     }
+
 }

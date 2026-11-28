@@ -9,10 +9,15 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.app.mipedido.database.DatabaseProvider;
+import com.app.mipedido.database.Producto;
+import com.app.mipedido.database.ProductoDAO;
+
 public class CartManager {
     private static final String PREF = "mipedido_cart";
     private static final String KEY = "items";
     private final SharedPreferences prefs;
+    private final ProductoDAO productoDao;
 
     public static class CartItem {
         public int productoId;
@@ -25,9 +30,30 @@ public class CartManager {
         public double subtotal() { return precio * cantidad; }
     }
 
+
     public CartManager(Context context) {
-        prefs = context.getApplicationContext().getSharedPreferences(PREF, Context.MODE_PRIVATE);
+
+        Context appContext = context.getApplicationContext();
+
+        PrefManager prefManager = new PrefManager(appContext);
+
+        int usuarioId = prefManager.getCurrentUserId();
+
+        if (!prefManager.isLoggedIn() || usuarioId <= 0) {
+            throw new IllegalStateException(
+                    "No hay una sesión valida para utilizar el carrito"
+            );
+        }
+
+        String nombrePreferencias = PREF + "_user_" + usuarioId;
+
+        prefs = appContext.getSharedPreferences(
+                nombrePreferencias,
+                Context.MODE_PRIVATE
+        );
+        productoDao = DatabaseProvider.get(context).productoDao();
     }
+
 
     public List<CartItem> items() {
         List<CartItem> list = new ArrayList<>();
@@ -49,29 +75,104 @@ public class CartManager {
         return list;
     }
 
-    public void add(int productoId, String nombre, double precio, int cantidad, String imagen, String talla, String color) {
+
+    public boolean add(int productoId, String nombre, double precio,
+                       int cantidad, String imagen,
+                       String talla, String color) {
+
+        if (cantidad <= 0) return false;
+
+        Producto producto = productoDao.obtenerPorId(productoId);
+
+        if (producto == null || producto.getStock() <= 0) {
+            return false;
+        }
+
         List<CartItem> list = items();
+
+        long cantidadEnCarrito = 0;
+
         for (CartItem it : list) {
-            if (it.productoId == productoId && eq(it.talla, talla) && eq(it.color, color)) {
-                it.cantidad += Math.max(1, cantidad);
-                save(list);
-                return;
+            if (it.productoId == productoId) {
+                cantidadEnCarrito += it.cantidad;
             }
         }
+
+        if (cantidadEnCarrito + cantidad > producto.getStock()) {
+            return false;
+        }
+
+        for (CartItem it : list) {
+            if (it.productoId == productoId
+                    && eq(it.talla, talla)
+                    && eq(it.color, color)) {
+
+                it.cantidad += cantidad;
+                save(list);
+                return true;
+            }
+        }
+
         CartItem it = new CartItem();
-        it.productoId = productoId; it.nombre = nombre; it.precio = precio;
-        it.cantidad = Math.max(1, cantidad); it.imagen = imagen == null ? "" : imagen;
-        it.talla = talla == null ? "" : talla; it.color = color == null ? "" : color;
+        it.productoId = productoId;
+        it.nombre = producto.getNombre();
+        it.precio = producto.getPrecio();
+        it.cantidad = cantidad;
+        it.imagen = producto.getImagen() == null
+                ? "" : producto.getImagen();
+        it.talla = talla == null ? "" : talla;
+        it.color = color == null ? "" : color;
+
         list.add(it);
         save(list);
+
+        return true;
     }
 
-    public void updateCantidad(int index, int cantidad) {
+
+
+    public boolean updateCantidad(int index, int cantidad) {
+
         List<CartItem> list = items();
-        if (index < 0 || index >= list.size()) return;
-        if (cantidad <= 0) list.remove(index); else list.get(index).cantidad = cantidad;
+
+        if (index < 0 || index >= list.size()) {
+            return false;
+        }
+
+        if (cantidad <= 0) {
+            list.remove(index);
+            save(list);
+            return true;
+        }
+
+        CartItem actual = list.get(index);
+        Producto producto =
+                productoDao.obtenerPorId(actual.productoId);
+
+        if (producto == null) {
+            return false;
+        }
+
+        long totalUnidades = cantidad;
+
+        for (int i = 0; i < list.size(); i++) {
+            if (i != index &&
+                    list.get(i).productoId == actual.productoId) {
+
+                totalUnidades += list.get(i).cantidad;
+            }
+        }
+
+        if (totalUnidades > producto.getStock()) {
+            return false;
+        }
+
+        actual.cantidad = cantidad;
         save(list);
+
+        return true;
     }
+
 
     public void remove(int index) { updateCantidad(index, 0); }
     public void clear() { prefs.edit().putString(KEY, "[]").apply(); }
@@ -96,4 +197,56 @@ public class CartManager {
         if (a == null) a = ""; if (b == null) b = "";
         return a.equals(b);
     }
+
+    public String validarStock() {
+
+        List<CartItem> list = items();
+
+        if (list.isEmpty()) {
+            return "El carrito está vacío";
+        }
+
+        java.util.Map<Integer, Long> cantidades =
+                new java.util.HashMap<>();
+
+        for (CartItem item : list) {
+
+            if (item.cantidad <= 0) {
+                return "Hay una cantidad inválida en el carrito";
+            }
+
+            long acumulado = cantidades.getOrDefault(
+                    item.productoId, 0L
+            );
+
+            cantidades.put(
+                    item.productoId,
+                    acumulado + item.cantidad
+            );
+        }
+
+        for (java.util.Map.Entry<Integer, Long> entry
+                : cantidades.entrySet()) {
+
+            Producto producto = productoDao.obtenerPorId(
+                    entry.getKey()
+            );
+
+            if (producto == null) {
+                return "Uno de los productos ya no está disponible";
+            }
+
+            if (entry.getValue() > producto.getStock()) {
+                return "Stock insuficiente para "
+                        + producto.getNombre()
+                        + ". Disponible: "
+                        + producto.getStock()
+                        + ", solicitado: "
+                        + entry.getValue();
+            }
+        }
+
+        return null;
+    }
+
 }

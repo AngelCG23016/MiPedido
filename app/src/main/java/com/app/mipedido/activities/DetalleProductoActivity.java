@@ -116,25 +116,125 @@ public class DetalleProductoActivity extends AppCompatActivity {
         }
     }
 
+
+
     private void agregarAlCarrito() {
+
         if (producto == null) return;
-        if (producto.getStock() <= 0) {
-            Toast.makeText(this, "Producto no disponible", Toast.LENGTH_SHORT).show();
+
+        String talla = textoChip(
+                binding.chipTallas.getCheckedChipId()
+        );
+
+        String color = textoChip(
+                binding.chipColores.getCheckedChipId()
+        );
+
+        // Validar caracteristicas obligatorias.
+
+        String advertencia = "";
+
+        if (talla.isEmpty() && color.isEmpty()) {
+
+            advertencia = "Debes seleccionar una talla y un color.";
+
+        } else if (talla.isEmpty()) {
+
+            advertencia = "Debes seleccionar una talla.";
+
+        } else if (color.isEmpty()) {
+
+            advertencia = "Debes seleccionar un color.";
+        }
+
+        if (!advertencia.isEmpty()) {
+
+            new AlertDialog.Builder(this)
+                    .setTitle("Características obligatorias")
+                    .setMessage(advertencia)
+                    .setPositiveButton("Entendido", null)
+                    .show();
+
             return;
         }
-        String talla = textoChip(binding.chipTallas.getCheckedChipId());
-        String color = textoChip(binding.chipColores.getCheckedChipId());
-        new CartManager(this).add(producto.getId(), producto.getNombre(), producto.getPrecio(), cantidad,
-                producto.getImagen(), talla, color);
-        Toast.makeText(this, "Agregado al carrito (" + cantidad + ")", Toast.LENGTH_SHORT).show();
+
+        ProductoRepository repository =
+                new ProductoRepository(this);
+
+        Producto actualizado =
+                repository.obtenerPorId(producto.getId());
+
+        if (actualizado == null
+                || actualizado.getStock() <= 0) {
+
+            Toast.makeText(
+                    this,
+                    "Producto no disponible",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            return;
+        }
+
+        if (cantidad <= 0
+                || cantidad > actualizado.getStock()) {
+
+            Toast.makeText(
+                    this,
+                    "Cantidad no disponible",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            return;
+        }
+
+        CartManager cart = new CartManager(this);
+
+        boolean agregado = cart.add(
+                actualizado.getId(),
+                actualizado.getNombre(),
+                actualizado.getPrecio(),
+                cantidad,
+                actualizado.getImagen(),
+                talla,
+                color
+        );
+
+        if (!agregado) {
+
+            Toast.makeText(
+                    this,
+                    "No hay suficientes unidades disponibles",
+                    Toast.LENGTH_LONG
+            ).show();
+
+            return;
+        }
+
+        Toast.makeText(
+                this,
+                "Producto agregado al carrito",
+                Toast.LENGTH_SHORT
+        ).show();
+
         finish();
     }
 
     private String textoChip(int id) {
-        if (id == View.NO_ID) return "";
+
+        if (id == View.NO_ID) {
+            return "";
+        }
+
         Chip chip = binding.getRoot().findViewById(id);
-        return chip == null ? "" : chip.getText().toString();
+
+        if (chip == null || !chip.isChecked()) {
+            return "";
+        }
+
+        return chip.getText().toString().trim();
     }
+
 
     private void eliminar() {
 

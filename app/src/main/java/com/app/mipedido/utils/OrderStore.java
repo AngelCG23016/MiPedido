@@ -32,9 +32,29 @@ public class OrderStore {
         public List<OrderItem> items = new ArrayList<>();
     }
 
+
     public OrderStore(Context context) {
-        prefs = context.getApplicationContext().getSharedPreferences(PREF, Context.MODE_PRIVATE);
+
+        Context appContext = context.getApplicationContext();
+
+        PrefManager prefManager = new PrefManager(appContext);
+
+        int usuarioId = prefManager.getCurrentUserId();
+
+        if (!prefManager.isLoggedIn() || usuarioId <= 0) {
+            throw new IllegalStateException(
+                    "No hay una sesion valida para consultar pedidos"
+            );
+        }
+
+        String nombrePreferencias = PREF + "_user_" + usuarioId;
+
+        prefs = appContext.getSharedPreferences(
+                nombrePreferencias,
+                Context.MODE_PRIVATE
+        );
     }
+
 
     public List<Order> all() {
         List<Order> out = new ArrayList<>();

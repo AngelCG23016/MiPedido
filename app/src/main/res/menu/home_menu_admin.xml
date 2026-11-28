@@ -1,15 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
+
     <item
         android:id="@+id/nav_home"
         android:icon="@drawable/ic_home_24"
-        android:title="Inicio" />
+        android:title="Inicio"/>
+
     <item
         android:id="@+id/nav_products"
         android:icon="@drawable/ic_inventory_24"
-        android:title="Productos" />
+        android:title="Productos"/>
+
+    <item
+        android:id="@+id/nav_admin_orders"
+        android:icon="@drawable/ic_receipt_24"
+        android:title="Pedidos"/>
+
     <item
         android:id="@+id/nav_profile"
         android:icon="@drawable/ic_person_24"
-        android:title="Perfil" />
+        android:title="Perfil"/>
+
 </menu>

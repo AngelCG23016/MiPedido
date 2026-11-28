@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import com.app.mipedido.database.Usuario;
+import com.app.mipedido.api.ApiSession;
 
 public class PrefManager {
 
@@ -75,9 +76,15 @@ public class PrefManager {
     }
 
     public void logout() {
+
+        ApiSession.cerrarSesion();
+
         SharedPreferences.Editor editor = pref.edit();
+
         editor.putBoolean(KEY_LOGGED_IN, false);
         editor.remove(KEY_ROLE);
+        editor.remove("current_user_id");
+
         editor.apply();
     }
 
