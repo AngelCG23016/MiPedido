@@ -3,7 +3,10 @@ package com.app.mipedido.utils;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import androidx.appcompat.app.AppCompatDelegate;
+
 import com.app.mipedido.database.Usuario;
+import com.app.mipedido.api.ApiSession;
 
 public class PrefManager {
 
@@ -14,6 +17,7 @@ public class PrefManager {
     private static final String KEY_ROLE = "role";
     private static final String KEY_LOGGED_IN = "logged_in";
     private static final String KEY_PRODUCT_LIST = "product_list";
+    private static final String KEY_DARK_MODE = "dark_mode";
 
     private final SharedPreferences pref;
 
@@ -75,9 +79,15 @@ public class PrefManager {
     }
 
     public void logout() {
+
+        ApiSession.cerrarSesion();
+
         SharedPreferences.Editor editor = pref.edit();
+
         editor.putBoolean(KEY_LOGGED_IN, false);
         editor.remove(KEY_ROLE);
+        editor.remove("current_user_id");
+
         editor.apply();
     }
 
@@ -134,5 +144,21 @@ public class PrefManager {
 
     public int getProductCount() {
         return getProductList().size();
+    }
+
+    public boolean isDarkMode() {
+        return pref.getBoolean(KEY_DARK_MODE, false);
+    }
+
+    public void setDarkMode(boolean enabled) {
+        pref.edit().putBoolean(KEY_DARK_MODE, enabled).apply();
+    }
+
+    public static void aplicarTema(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        int modo = prefs.getBoolean(KEY_DARK_MODE, false)
+                ? AppCompatDelegate.MODE_NIGHT_YES
+                : AppCompatDelegate.MODE_NIGHT_NO;
+        AppCompatDelegate.setDefaultNightMode(modo);
     }
 }

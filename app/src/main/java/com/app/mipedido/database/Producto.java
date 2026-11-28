@@ -1,3 +1,4 @@
+
 package com.app.mipedido.database;
 
 import androidx.room.Entity;
@@ -8,6 +9,8 @@ public class Producto {
 
     @PrimaryKey(autoGenerate = true)
     private int id;
+
+    private String idRemoto;
 
     private String nombre;
     private String sku;
@@ -20,15 +23,16 @@ public class Producto {
     public Producto() {
     }
 
-    public Producto(int id,
-                    String nombre,
-                    String sku,
-                    String categoria,
-                    double precio,
-                    int stock,
-                    int stockMinimo,
-                    String imagen) {
-
+    public Producto(
+            int id,
+            String nombre,
+            String sku,
+            String categoria,
+            double precio,
+            int stock,
+            int stockMinimo,
+            String imagen
+    ) {
         this.id = id;
         this.nombre = nombre;
         this.sku = sku;
@@ -45,6 +49,14 @@ public class Producto {
 
     public void setId(int id) {
         this.id = id;
+    }
+
+    public String getIdRemoto() {
+        return idRemoto;
+    }
+
+    public void setIdRemoto(String idRemoto) {
+        this.idRemoto = idRemoto;
     }
 
     public String getNombre() {

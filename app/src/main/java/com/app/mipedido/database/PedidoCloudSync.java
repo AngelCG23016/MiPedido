@@ -1,4 +1,3 @@
-
 package com.app.mipedido.database;
 
 import android.content.Context;
@@ -32,17 +31,24 @@ public final class PedidoCloudSync {
                 )
                         .setConstraints(restricciones)
                         .setBackoffCriteria(
-                                BackoffPolicy.EXPONENTIAL,
-                                30,
+                                BackoffPolicy.LINEAR,
+                                10,
                                 TimeUnit.SECONDS
                         )
                         .build();
 
-        WorkManager.getInstance(
-                context.getApplicationContext()
-        ).enqueueUniqueWork(
-                "sincronizacion_pedidos",
-                ExistingWorkPolicy.REPLACE,
+        WorkManager manager =
+                WorkManager.getInstance(
+                        context.getApplicationContext()
+                );
+
+        manager.cancelUniqueWork(
+                "sincronizacion_pedidos"
+        );
+
+        manager.enqueueUniqueWork(
+                "sincronizacion_pedidos_api",
+                ExistingWorkPolicy.APPEND_OR_REPLACE,
                 trabajo
         );
     }

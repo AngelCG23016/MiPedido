@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -112,30 +113,7 @@ public class ProductoAdapter
 
                 break;
         }
-        try {
-
-            if(producto.getImagen() != null &&
-                    !producto.getImagen().isEmpty()) {
-
-                holder.binding.imgProducto.setImageURI(
-                        Uri.parse(
-                                producto.getImagen()
-                        )
-                );
-
-            } else {
-
-                holder.binding.imgProducto.setImageResource(
-                        R.drawable.ic_inventory_24
-                );
-            }
-
-        } catch (Exception e) {
-
-            holder.binding.imgProducto.setImageResource(
-                    R.drawable.ic_inventory_24
-            );
-        }
+        cargarImagen(holder.binding.imgProducto, producto.getImagen());
 
         holder.itemView.setOnClickListener(v -> {
 
@@ -152,6 +130,23 @@ public class ProductoAdapter
     @Override
     public int getItemCount() {
         return lista.size();
+    }
+
+    private void cargarImagen(ImageView view, String valor) {
+        try {
+            if (valor != null && valor.startsWith("drawable:")) {
+                int id = context.getResources().getIdentifier(
+                        valor.substring("drawable:".length()), "drawable", context.getPackageName());
+                if (id != 0) {
+                    view.setImageResource(id);
+                    return;
+                }
+            }
+            if (valor != null && !valor.isEmpty()) view.setImageURI(Uri.parse(valor));
+            else view.setImageResource(R.drawable.ic_inventory_24);
+        } catch (Exception e) {
+            view.setImageResource(R.drawable.ic_inventory_24);
+        }
     }
 
     public static class ViewHolder

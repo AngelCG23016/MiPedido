@@ -174,7 +174,22 @@
                 </LinearLayout>
 
             </LinearLayout>
+
         </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnEliminarCuenta"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="Eliminar cuenta"
+            android:textSize="16sp"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#DC2626"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="16dp"
+            app:cornerRadius="12dp"
+            app:iconGravity="textStart"
+            app:iconPadding="8dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnEditarPerfil"
@@ -185,6 +200,8 @@
             android:layout_marginTop="16dp"
             android:layout_marginBottom="12dp"
             app:cornerRadius="12dp" />
+
+
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnLogout"
@@ -198,6 +215,7 @@
             app:icon="@drawable/ic_logout_24"
             app:iconGravity="textStart"
             app:iconPadding="8dp" />
+
 
     </LinearLayout>
 </ScrollView>

@@ -91,20 +91,91 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TALLA" android:textColor="?attr/colorOutline" android:textStyle="bold" android:textSize="12sp"/>
-                <com.google.android.material.chip.ChipGroup android:id="@+id/chipTallas" android:layout_width="match_parent" android:layout_height="wrap_content" app:singleSelection="true">
-                    <com.google.android.material.chip.Chip android:id="@+id/tallaS" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="S"/>
-                    <com.google.android.material.chip.Chip android:id="@+id/tallaM" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="M"/>
-                    <com.google.android.material.chip.Chip android:id="@+id/tallaL" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="L"/>
-                    <com.google.android.material.chip.Chip android:id="@+id/tallaXL" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="XL"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="TALLA *"
+                    android:textColor="?attr/colorOutline"
+                    android:textStyle="bold"
+                    android:textSize="12sp"/>
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipTallas"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:singleSelection="true"
+                    app:selectionRequired="false">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/tallaS"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="S"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/tallaM"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="M"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/tallaL"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="L"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/tallaXL"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="XL"/>
+
                 </com.google.android.material.chip.ChipGroup>
 
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="COLOR" android:textColor="?attr/colorOutline" android:textStyle="bold" android:textSize="12sp"/>
-                <com.google.android.material.chip.ChipGroup android:id="@+id/chipColores" android:layout_width="match_parent" android:layout_height="wrap_content" app:singleSelection="true">
-                    <com.google.android.material.chip.Chip android:id="@+id/colorNegro" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Negro"/>
-                    <com.google.android.material.chip.Chip android:id="@+id/colorBlanco" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Blanco"/>
-                    <com.google.android.material.chip.Chip android:id="@+id/colorAzul" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Azul"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="COLOR *"
+                    android:textColor="?attr/colorOutline"
+                    android:textStyle="bold"
+                    android:textSize="12sp"/>
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipColores"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:singleSelection="true"
+                    app:selectionRequired="false">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/colorNegro"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Negro"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/colorBlanco"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Blanco"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/colorAzul"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Azul"/>
+
                 </com.google.android.material.chip.ChipGroup>
+
 
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="CANTIDAD" android:textColor="?attr/colorOutline" android:textStyle="bold" android:textSize="12sp"/>
                 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:layout_marginTop="4dp">

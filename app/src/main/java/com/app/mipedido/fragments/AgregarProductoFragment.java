@@ -19,6 +19,10 @@ import com.app.mipedido.database.Producto;
 import com.app.mipedido.database.ProductoRepository;
 import com.app.mipedido.databinding.FragmentAgregarProductoBinding;
 
+import com.app.mipedido.utils.ImagenesProducto;
+import android.content.Context;
+import android.util.Log;
+
 public class AgregarProductoFragment extends Fragment {
 
     private FragmentAgregarProductoBinding binding;
@@ -46,51 +50,118 @@ public class AgregarProductoFragment extends Fragment {
         return binding.getRoot();
     }
 
+
     private void configurarGaleria() {
 
         launcher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
 
-                    if(result.getResultCode() == Activity.RESULT_OK){
-
-                        Intent data = result.getData();
-
-                        if(data != null){
-
-                            Uri uri = data.getData();
-
-                            requireContext()
-                                    .getContentResolver()
-                                    .takePersistableUriPermission(
-                                            uri,
-                                            Intent.FLAG_GRANT_READ_URI_PERMISSION
-                                    );
-
-                            imagenSeleccionada = uri.toString();
-
-                            binding.imgProducto.setImageURI(uri);
-                        }
+                    if (result.getResultCode()
+                            != Activity.RESULT_OK) {
+                        return;
                     }
-                });
+
+                    Intent data = result.getData();
+
+                    if (data == null
+                            || data.getData() == null) {
+                        return;
+                    }
+
+                    Uri uri = data.getData();
+
+                    Context contexto =
+                            requireContext()
+                                    .getApplicationContext();
+
+                    binding.btnImagen.setEnabled(false);
+                    binding.btnGuardar.setEnabled(false);
+
+                    new Thread(() -> {
+
+                        try {
+
+                            String imagenPreparada =
+                                    ImagenesProducto
+                                            .prepararImagenLocal(
+                                                    contexto,
+                                                    uri
+                                            );
+
+                            new android.os.Handler(
+                                    android.os.Looper.getMainLooper()
+                            ).post(() -> {
+
+                                if (!isAdded()
+                                        || getView() == null) {
+                                    return;
+                                }
+
+                                imagenSeleccionada =
+                                        imagenPreparada;
+
+                                binding.imgProducto.setImageURI(
+                                        Uri.parse(imagenSeleccionada)
+                                );
+
+                                binding.btnImagen.setEnabled(true);
+                                binding.btnGuardar.setEnabled(true);
+
+                            });
+
+                        } catch (Exception e) {
+
+                            Log.e(
+                                    "MiPedidoImagen",
+                                    "Error preparando imagen",
+                                    e
+                            );
+
+                            new android.os.Handler(
+                                    android.os.Looper.getMainLooper()
+                            ).post(() -> {
+
+                                if (!isAdded()
+                                        || getView() == null) {
+                                    return;
+                                }
+
+                                binding.btnImagen.setEnabled(true);
+                                binding.btnGuardar.setEnabled(true);
+
+                                Toast.makeText(
+                                        requireContext(),
+                                        "Imagen invalida o no compatible",
+                                        Toast.LENGTH_LONG
+                                ).show();
+                            });
+                        }
+
+                    }).start();
+                }
+        );
 
         binding.btnImagen.setOnClickListener(v -> {
 
-            Intent intent =
-                    new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            Intent intent = new Intent(
+                    Intent.ACTION_OPEN_DOCUMENT
+            );
 
-            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.addCategory(
+                    Intent.CATEGORY_OPENABLE
+            );
 
             intent.setType("image/*");
 
             intent.addFlags(
                     Intent.FLAG_GRANT_READ_URI_PERMISSION
-                            | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
             );
 
             launcher.launch(intent);
         });
     }
+
 
     private String obtenerCategoria() {
 

@@ -15,7 +15,8 @@
     <item
         android:id="@+id/nav_orders"
         android:icon="@drawable/ic_receipt_24"
-        android:title="Pedidos" />
+        android:title="Pedidos"
+        android:visible="false" />
     <item
         android:id="@+id/nav_profile"
         android:icon="@drawable/ic_person_24"

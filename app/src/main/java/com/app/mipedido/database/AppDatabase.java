@@ -10,7 +10,7 @@ import androidx.room.RoomDatabase;
                 OperacionSync.class,
                 PedidoLocal.class
         },
-        version = 5,
+        version = 6,
         exportSchema = false
 )
 public abstract class AppDatabase extends RoomDatabase {

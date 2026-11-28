@@ -6,7 +6,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
 import com.app.mipedido.R;
-
 import com.app.mipedido.databinding.ActivityHomeBinding;
 import com.app.mipedido.fragments.CarritoFragment;
 import com.app.mipedido.fragments.InicioFragment;
@@ -14,9 +13,9 @@ import com.app.mipedido.fragments.MisPedidosFragment;
 import com.app.mipedido.fragments.PerfilFragment;
 import com.app.mipedido.fragments.ListaProductosFragment;
 import com.app.mipedido.utils.PrefManager;
-
 import com.app.mipedido.fragments.AdminPedidosFragment;
 import com.app.mipedido.database.PedidoCloudSync;
+import com.app.mipedido.database.ProductoRepository;
 
 public class HomeActivity extends AppCompatActivity {
 
@@ -33,18 +32,16 @@ public class HomeActivity extends AppCompatActivity {
         binding.bottomNavigation.getMenu().clear();
         binding.bottomNavigation.inflateMenu(prefs.isAdmin() ? R.menu.home_menu_admin : R.menu.home_menu);
 
-        if (savedInstanceState == null) {
-            loadFragment(new InicioFragment());
-        }
-
         binding.bottomNavigation.setOnItemSelectedListener(item -> {
             Fragment selectedFragment = null;
             int id = item.getItemId();
 
             if (id == R.id.nav_home) {
                 selectedFragment = new InicioFragment();
+                actualizarCatalogo();
             } else if (id == R.id.nav_products) {
                 selectedFragment = new ListaProductosFragment();
+                actualizarCatalogo();
             } else if (id == R.id.nav_cart) {
                 selectedFragment = new CarritoFragment();
             } else if (id == R.id.nav_orders) {
@@ -61,6 +58,22 @@ public class HomeActivity extends AppCompatActivity {
             }
             return false;
         });
+
+        if (savedInstanceState == null) {
+            int destino = getIntent().getIntExtra("nav_target", 0);
+            if (destino != 0) {
+                binding.bottomNavigation.setSelectedItemId(destino);
+            } else {
+                loadFragment(new InicioFragment());
+            }
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // WorkManager espera una conexion antes de ejecutar el trabajo.
+        actualizarCatalogo();
     }
 
     private void loadFragment(Fragment fragment) {
@@ -77,4 +90,11 @@ public class HomeActivity extends AppCompatActivity {
     public void irAPedidos() {
         binding.bottomNavigation.setSelectedItemId(R.id.nav_orders);
     }
+
+
+    private void actualizarCatalogo() {
+
+        ProductoRepository.solicitarSincronizacion(this);
+    }
+
 }

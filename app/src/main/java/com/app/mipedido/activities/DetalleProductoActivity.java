@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
@@ -105,21 +106,50 @@ public class DetalleProductoActivity extends AppCompatActivity {
         binding.btnAgregarCarrito.setEnabled(producto.getStock() > 0);
         if (producto.getStock() <= 0) binding.btnAgregarCarrito.setText("Producto agotado");
 
-        try {
-            if (producto.getImagen() != null && !producto.getImagen().isEmpty()) {
-                binding.imgProducto.setImageURI(Uri.parse(producto.getImagen()));
-            } else {
-                binding.imgProducto.setImageResource(R.drawable.ic_inventory_24);
-            }
-        } catch (Exception e) {
-            binding.imgProducto.setImageResource(R.drawable.ic_inventory_24);
-        }
+        cargarImagen(binding.imgProducto, producto.getImagen());
     }
+
 
 
     private void agregarAlCarrito() {
 
         if (producto == null) return;
+
+        String talla = textoChip(
+                binding.chipTallas.getCheckedChipId()
+        );
+
+        String color = textoChip(
+                binding.chipColores.getCheckedChipId()
+        );
+
+        // Validar caracteristicas obligatorias.
+
+        String advertencia = "";
+
+        if (talla.isEmpty() && color.isEmpty()) {
+
+            advertencia = "Debes seleccionar una talla y un color.";
+
+        } else if (talla.isEmpty()) {
+
+            advertencia = "Debes seleccionar una talla.";
+
+        } else if (color.isEmpty()) {
+
+            advertencia = "Debes seleccionar un color.";
+        }
+
+        if (!advertencia.isEmpty()) {
+
+            new AlertDialog.Builder(this)
+                    .setTitle("Características obligatorias")
+                    .setMessage(advertencia)
+                    .setPositiveButton("Entendido", null)
+                    .show();
+
+            return;
+        }
 
         ProductoRepository repository =
                 new ProductoRepository(this);
@@ -127,8 +157,8 @@ public class DetalleProductoActivity extends AppCompatActivity {
         Producto actualizado =
                 repository.obtenerPorId(producto.getId());
 
-        if (actualizado == null ||
-                actualizado.getStock() <= 0) {
+        if (actualizado == null
+                || actualizado.getStock() <= 0) {
 
             Toast.makeText(
                     this,
@@ -139,13 +169,17 @@ public class DetalleProductoActivity extends AppCompatActivity {
             return;
         }
 
-        String talla = textoChip(
-                binding.chipTallas.getCheckedChipId()
-        );
+        if (cantidad <= 0
+                || cantidad > actualizado.getStock()) {
 
-        String color = textoChip(
-                binding.chipColores.getCheckedChipId()
-        );
+            Toast.makeText(
+                    this,
+                    "Cantidad no disponible",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            return;
+        }
 
         CartManager cart = new CartManager(this);
 
@@ -179,12 +213,21 @@ public class DetalleProductoActivity extends AppCompatActivity {
         finish();
     }
 
-
     private String textoChip(int id) {
-        if (id == View.NO_ID) return "";
+
+        if (id == View.NO_ID) {
+            return "";
+        }
+
         Chip chip = binding.getRoot().findViewById(id);
-        return chip == null ? "" : chip.getText().toString();
+
+        if (chip == null || !chip.isChecked()) {
+            return "";
+        }
+
+        return chip.getText().toString().trim();
     }
+
 
     private void eliminar() {
 
@@ -210,5 +253,28 @@ public class DetalleProductoActivity extends AppCompatActivity {
                         null
                 )
                 .show();
+    }
+
+    private void cargarImagen(ImageView view, String valor) {
+        try {
+            if (valor != null && valor.startsWith("drawable:")) {
+                int id = getResources().getIdentifier(
+                        valor.substring("drawable:".length()),
+                        "drawable",
+                        getPackageName()
+                );
+                if (id != 0) {
+                    view.setImageResource(id);
+                    return;
+                }
+            }
+            if (valor != null && !valor.isEmpty()) {
+                view.setImageURI(Uri.parse(valor));
+            } else {
+                view.setImageResource(R.drawable.ic_inventory_24);
+            }
+        } catch (Exception e) {
+            view.setImageResource(R.drawable.ic_inventory_24);
+        }
     }
 }

@@ -9,6 +9,14 @@ import androidx.work.WorkManager;
 import org.json.JSONException;
 import org.json.JSONObject;
 import java.util.ArrayList;
+import androidx.work.BackoffPolicy;
+import java.util.concurrent.TimeUnit;
+
+import com.app.mipedido.utils.ImagenesProducto;
+import android.net.Uri;
+
+import androidx.lifecycle.LiveData;
+import java.util.List;
 
 public class ProductoRepository {
     private final AppDatabase db;
@@ -19,35 +27,133 @@ public class ProductoRepository {
         this.context = context.getApplicationContext();
         db = DatabaseProvider.get(context);
         dao = db.productoDao();
-        solicitarSincronizacion(this.context);
     }
 
+
     public long insertar(Producto producto) {
+
         final long[] nuevoId = new long[1];
+
         db.runInTransaction(() -> {
+
             nuevoId[0] = dao.insertar(producto);
+
             producto.setId((int) nuevoId[0]);
-            db.operacionSyncDao().agregar(new OperacionSync(producto.getId(), "GUARDAR", serializar(producto)));
+
+            db.operacionSyncDao().agregar(
+                    new OperacionSync(
+                            producto.getId(),
+                            "GUARDAR",
+                            serializar(producto)
+                    )
+            );
+
+            registrarImagenPendiente(producto);
         });
+
         solicitarSincronizacion(context);
+
         return nuevoId[0];
     }
 
+
+
     public void actualizar(Producto producto) {
+
         db.runInTransaction(() -> {
+
             dao.actualizar(producto);
-            db.operacionSyncDao().agregar(new OperacionSync(producto.getId(), "GUARDAR", serializar(producto)));
+
+            db.operacionSyncDao().agregar(
+                    new OperacionSync(
+                            producto.getId(),
+                            "GUARDAR",
+                            serializar(producto)
+                    )
+            );
+
+            registrarImagenPendiente(producto);
         });
+
         solicitarSincronizacion(context);
     }
 
+
+
     public void eliminar(Producto producto) {
+        String idRemoto = producto.getIdRemoto();
+        JSONObject datos = new JSONObject();
+
+        try {
+            datos.put(
+                    "idRemoto",
+                    idRemoto == null ? JSONObject.NULL : idRemoto
+            );
+
+            datos.put("idLocal", producto.getId());
+
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+
         db.runInTransaction(() -> {
+
             dao.eliminar(producto);
-            db.operacionSyncDao().agregar(new OperacionSync(producto.getId(), "ELIMINAR", ""));
+
+            db.operacionSyncDao().agregar(
+                    new OperacionSync(
+                            producto.getId(),
+                            "ELIMINAR",
+                            datos.toString()
+                    )
+            );
         });
+
         solicitarSincronizacion(context);
     }
+
+
+    private void registrarImagenPendiente(Producto producto) {
+
+        String imagen = producto.getImagen();
+
+        if (imagen == null || imagen.trim().isEmpty()) {
+            return;
+        }
+
+        // No volver a subir imagenes descargadas del servidor.
+        if (ImagenesProducto.esDescargada(context, imagen)) {
+            return;
+        }
+
+        String esquema = Uri.parse(imagen).getScheme();
+
+        if (!"content".equals(esquema)
+                && !"file".equals(esquema)) {
+            return;
+        }
+
+        JSONObject datos = new JSONObject();
+
+        try {
+
+            datos.put("imagenLocal", imagen);
+
+        } catch (JSONException e) {
+
+            throw new IllegalStateException(e);
+        }
+
+        db.operacionSyncDao().agregar(
+                new OperacionSync(
+                        producto.getId(),
+                        "SUBIR_IMAGEN",
+                        datos.toString()
+                )
+        );
+    }
+
+
 
     private String serializar(Producto p) {
         JSONObject json = new JSONObject();
@@ -59,20 +165,51 @@ public class ProductoRepository {
             json.put("stock", p.getStock());
             json.put("stockMinimo", p.getStockMinimo());
             json.put("imagenLocal", p.getImagen() == null ? "" : p.getImagen());
-        } catch (JSONException e) { throw new IllegalStateException(e); }
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
         return json.toString();
     }
 
-    public Producto obtenerPorId(int id) { return dao.obtenerPorId(id); }
-    public ArrayList<Producto> obtenerTodos() { return new ArrayList<>(dao.obtenerTodos()); }
-    public ArrayList<Producto> buscar(String texto) { return new ArrayList<>(dao.buscar(texto)); }
+    public Producto obtenerPorId(int id) {
+        return dao.obtenerPorId(id);
+    }
+
+    public ArrayList<Producto> obtenerTodos() {
+        return new ArrayList<>(dao.obtenerTodos());
+    }
+
+    public LiveData<List<Producto>> observarTodos() {
+
+        return dao.observarTodos();
+    }
+
+    public ArrayList<Producto> buscar(String texto) {
+        return new ArrayList<>(dao.buscar(texto));
+    }
+
 
     public static void solicitarSincronizacion(Context context) {
+
         Constraints requirements = new Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED).build();
-        OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(ProductoSyncWorker.class)
-                .setConstraints(requirements).build();
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build();
+
+        OneTimeWorkRequest request =
+                new OneTimeWorkRequest.Builder(ProductoSyncWorker.class)
+                        .setConstraints(requirements)
+                        .setBackoffCriteria(
+                                BackoffPolicy.LINEAR,
+                                10,
+                                TimeUnit.SECONDS
+                        )
+                        .build();
+
         WorkManager.getInstance(context.getApplicationContext())
-                .enqueueUniqueWork("sincronizacion_productos", ExistingWorkPolicy.KEEP, request);
+                .enqueueUniqueWork(
+                        "sincronizacion_productos_v2",
+                        ExistingWorkPolicy.APPEND_OR_REPLACE,
+                        request
+                );
     }
 }

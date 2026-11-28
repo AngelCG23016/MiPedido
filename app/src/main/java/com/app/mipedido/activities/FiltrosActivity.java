@@ -1,0 +1,104 @@
+package com.app.mipedido.activities;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.CheckBox;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.app.mipedido.R;
+import com.app.mipedido.utils.PrefManager;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.chip.Chip;
+
+public class FiltrosActivity extends AppCompatActivity {
+
+    private final MaterialButton[] botonesTalla = new MaterialButton[5];
+    private final View[] muestrasColor = new View[5];
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_filtros);
+
+        botonesTalla[0] = findViewById(R.id.btnTallaXS);
+        botonesTalla[1] = findViewById(R.id.btnTallaS);
+        botonesTalla[2] = findViewById(R.id.btnTallaL);
+        botonesTalla[3] = findViewById(R.id.btnTallaXL);
+        botonesTalla[4] = findViewById(R.id.btnTallaM);
+
+        muestrasColor[0] = findViewById(R.id.colorNegro);
+        muestrasColor[1] = findViewById(R.id.colorBlanco);
+        muestrasColor[2] = findViewById(R.id.colorTerracota);
+        muestrasColor[3] = findViewById(R.id.colorOliva);
+        muestrasColor[4] = findViewById(R.id.colorAzul);
+
+        configurarSeleccionUnica(botonesTalla);
+        configurarSeleccionUnicaColor(muestrasColor);
+
+        findViewById(R.id.btnBackFiltros).setOnClickListener(v -> finish());
+        findViewById(R.id.btnVerResultados).setOnClickListener(v -> finish());
+        findViewById(R.id.tvLimpiarTodo).setOnClickListener(v -> limpiarFiltros());
+        findViewById(R.id.btnLimpiar).setOnClickListener(v -> limpiarFiltros());
+
+        configurarNavegacion();
+        limpiarFiltros();
+    }
+
+    private void configurarNavegacion() {
+        BottomNavigationView navegacion = findViewById(R.id.bottomNavFiltros);
+        PrefManager prefs = new PrefManager(this);
+        navegacion.getMenu().clear();
+        navegacion.inflateMenu(prefs.isAdmin() ? R.menu.home_menu_admin : R.menu.home_menu);
+        navegacion.setSelectedItemId(R.id.nav_products);
+
+        navegacion.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.nav_products) {
+                return true;
+            }
+            Intent intent = new Intent(this, HomeActivity.class);
+            intent.putExtra("nav_target", id);
+            startActivity(intent);
+            finish();
+            return true;
+        });
+    }
+
+    private void configurarSeleccionUnica(MaterialButton[] botones) {
+        for (MaterialButton boton : botones) {
+            boton.setOnClickListener(v -> {
+                for (MaterialButton otro : botones) {
+                    otro.setChecked(otro == boton);
+                }
+            });
+        }
+    }
+
+    private void configurarSeleccionUnicaColor(View[] muestras) {
+        for (View muestra : muestras) {
+            muestra.setOnClickListener(v -> {
+                for (View otra : muestras) {
+                    otra.setSelected(otra == muestra);
+                }
+            });
+        }
+    }
+
+    private void limpiarFiltros() {
+        ((Chip) findViewById(R.id.chipFiltroMujer)).setChecked(true);
+
+        for (MaterialButton boton : botonesTalla) {
+            boton.setChecked(boton.getId() == R.id.btnTallaM);
+        }
+
+        for (View muestra : muestrasColor) {
+            muestra.setSelected(muestra.getId() == R.id.colorNegro);
+        }
+
+        ((CheckBox) findViewById(R.id.cbEnStock)).setChecked(true);
+        ((CheckBox) findViewById(R.id.cbPocasUnidades)).setChecked(false);
+    }
+}

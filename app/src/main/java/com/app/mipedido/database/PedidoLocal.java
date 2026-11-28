@@ -15,7 +15,6 @@ public class PedidoLocal {
     public String fecha;
     public String estado;
     public double total;
-
     public String itemsJson;
 
     public PedidoLocal(

@@ -95,11 +95,13 @@ dependencies {
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-auth")
 
-    implementation("androidx.work:work-runtime:2.10.1")
+    implementation("androidx.work:work-runtime:2.10.5")
     implementation("androidx.room:room-runtime:2.6.1")
     annotationProcessor("androidx.room:room-compiler:2.6.1")
 
     implementation("com.google.android.gms:play-services-maps:19.2.0")
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
 
     implementation(libs.appcompat)
     implementation(libs.material)

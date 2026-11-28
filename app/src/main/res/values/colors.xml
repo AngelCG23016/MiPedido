@@ -3,20 +3,20 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Paleta elegante / minimalista -->
-    <color name="elegant_primary">#1F2937</color>
+    <!-- Paleta elegante / minimalista basada en diseno_referencia -->
+    <color name="elegant_primary">#232323</color>
     <color name="elegant_on_primary">#FFFFFF</color>
-    <color name="elegant_primary_container">#E5E7EB</color>
-    <color name="elegant_on_primary_container">#111827</color>
+    <color name="elegant_primary_container">#444444</color>
+    <color name="elegant_on_primary_container">#FFFFFF</color>
 
-    <color name="elegant_secondary">#A67C52</color>
-    <color name="elegant_on_secondary">#FFFFFF</color>
+    <color name="elegant_secondary">#B3AFAF</color>
+    <color name="elegant_on_secondary">#111827</color>
 
-    <color name="elegant_background">#F7F5F2</color>
-    <color name="elegant_on_background">#111827</color>
+    <color name="elegant_background">#FEFAF7</color>
+    <color name="elegant_on_background">#232323</color>
     <color name="elegant_surface">#FFFFFF</color>
-    <color name="elegant_on_surface">#111827</color>
-    <color name="elegant_outline">#D6D3D1</color>
+    <color name="elegant_on_surface">#232323</color>
+    <color name="elegant_outline">#B3AFAF</color>
 
     <color name="elegant_dark_primary">#E5E7EB</color>
     <color name="elegant_dark_on_primary">#111827</color>

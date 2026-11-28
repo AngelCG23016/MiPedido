@@ -26,14 +26,21 @@ import org.json.JSONObject;
 
 import java.util.List;
 import java.util.Locale;
-import com.app.mipedido.database.PedidoEstadoCloudSync;
-import com.app.mipedido.database.PedidoCloudSync;
+
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+
+import com.app.mipedido.api.ApiSession;
+import com.app.mipedido.database.PedidoRepository;
 
 public class AdminPedidosFragment extends Fragment {
 
     private AppDatabase db;
     private RecyclerView rv;
     private TextView tvVacio;
+
+    private boolean actualizando = false;
 
     @Nullable
     @Override
@@ -77,32 +84,101 @@ public class AdminPedidosFragment extends Fragment {
         return usuario != null && usuario.esAdmin();
     }
 
+
     private void cargarPedidos() {
 
+        rv.setAdapter(null);
+        rv.setVisibility(View.GONE);
+
         if (!esAdministrador()) {
+
             tvVacio.setText("Acceso no autorizado");
             tvVacio.setVisibility(View.VISIBLE);
-            rv.setVisibility(View.GONE);
+
             return;
         }
 
-        List<PedidoLocal> pedidos =
-                db.pedidoDao().obtenerTodos();
+        final Context contexto =
+                requireContext().getApplicationContext();
 
-        boolean vacio = pedidos.isEmpty();
+        final String token =
+                ApiSession.obtenerAutorizacion();
 
-        tvVacio.setVisibility(
-                vacio ? View.VISIBLE : View.GONE
-        );
+        tvVacio.setText("Cargando pedidos...");
+        tvVacio.setVisibility(View.VISIBLE);
 
-        rv.setVisibility(
-                vacio ? View.GONE : View.VISIBLE
-        );
+        new Thread(() -> {
 
-        rv.setAdapter(new PedidoAdapter(pedidos));
+            try {
+
+                PedidoRepository repository =
+                        new PedidoRepository(contexto);
+
+                List<PedidoLocal> pedidos =
+                        repository.consultarPedidosApi();
+
+                new Handler(Looper.getMainLooper()).post(() -> {
+
+                    if (!isAdded() || getView() == null) {
+                        return;
+                    }
+
+                    if (token == null || !token.equals(
+                            ApiSession.obtenerAutorizacion()
+                    )) {
+                        return;
+                    }
+
+                    boolean vacio = pedidos.isEmpty();
+
+                    tvVacio.setText("No hay pedidos");
+
+                    tvVacio.setVisibility(
+                            vacio ? View.VISIBLE : View.GONE
+                    );
+
+                    rv.setVisibility(
+                            vacio ? View.GONE : View.VISIBLE
+                    );
+
+                    rv.setAdapter(
+                            new PedidoAdapter(pedidos)
+                    );
+                });
+
+            } catch (Exception e) {
+
+                new Handler(Looper.getMainLooper()).post(() -> {
+
+                    if (!isAdded() || getView() == null) {
+                        return;
+                    }
+
+                    if (token != null && !token.equals(
+                            ApiSession.obtenerAutorizacion()
+                    )) {
+                        return;
+                    }
+
+                    tvVacio.setText(
+                            "No se pudieron cargar los pedidos: "
+                                    + e.getMessage()
+                    );
+
+                    tvVacio.setVisibility(View.VISIBLE);
+                    rv.setVisibility(View.GONE);
+                });
+            }
+
+        }).start();
     }
 
+
     private void mostrarOpciones(PedidoLocal pedido) {
+
+        if (actualizando) {
+            return;
+        }
 
         if (!esAdministrador()) {
             Toast.makeText(
@@ -115,12 +191,15 @@ public class AdminPedidosFragment extends Fragment {
 
         String siguiente;
 
+
         switch (pedido.estado) {
+
             case "Pendiente":
-                siguiente = "En preparacion";
+                siguiente = "En preparación";
                 break;
 
             case "En preparacion":
+            case "En preparación":
                 siguiente = "Enviado";
                 break;
 
@@ -138,6 +217,7 @@ public class AdminPedidosFragment extends Fragment {
                         .show();
                 return;
         }
+
 
         new AlertDialog.Builder(requireContext())
                 .setTitle("Actualizar pedido")
@@ -159,66 +239,97 @@ public class AdminPedidosFragment extends Fragment {
 
 
 
+
     private void cambiarEstado(
             PedidoLocal pedido,
             String nuevoEstado
     ) {
 
         if (!esAdministrador()) {
+
             Toast.makeText(
                     requireContext(),
                     "Acceso no autorizado",
                     Toast.LENGTH_SHORT
             ).show();
+
             return;
         }
 
-        int cambios = db.pedidoDao().cambiarEstado(
-                pedido.id,
-                pedido.estado,
-                nuevoEstado
-        );
-
-        if (cambios == 1) {
-
-            PedidoCloudSync.solicitar(requireContext());
-
-            Toast.makeText(
-                    requireContext(),
-                    "Estado actualizado. Sincronización programada.",
-                    Toast.LENGTH_LONG
-            ).show();
-
-        } else {
-
-            Toast.makeText(
-                    requireContext(),
-                    "El pedido cambió. Actualizando lista.",
-                    Toast.LENGTH_LONG
-            ).show();
+        if (actualizando) {
+            return;
         }
 
-        cargarPedidos();
+        final Context contexto =
+                requireContext().getApplicationContext();
 
-        if (cambios == 1) {
+        final String token =
+                ApiSession.obtenerAutorizacion();
 
-            PedidoCloudSync.solicitar(requireContext());
-
-            Toast.makeText(
-                    requireContext(),
-                    "Estado actualizado. Sincronización programada.",
-                    Toast.LENGTH_LONG
-            ).show();
-
-        } else {
+        if (token == null) {
 
             Toast.makeText(
-                    requireContext(),
-                    "No se pudo actualizar el estado",
-                    Toast.LENGTH_LONG
+                    contexto,
+                    "Debes iniciar sesión",
+                    Toast.LENGTH_SHORT
             ).show();
+
+            return;
         }
+
+        actualizando = true;
+        rv.setEnabled(false);
+
+        new Thread(() -> {
+
+            PedidoRepository repository =
+                    new PedidoRepository(contexto);
+
+            PedidoRepository.Resultado resultado =
+                    repository.cambiarEstado(
+                            pedido.id,
+                            nuevoEstado
+                    );
+
+            new Handler(Looper.getMainLooper()).post(() -> {
+
+                actualizando = false;
+
+                if (!isAdded() || getView() == null) {
+                    return;
+                }
+
+                rv.setEnabled(true);
+
+                if (!token.equals(
+                        ApiSession.obtenerAutorizacion()
+                )) {
+                    return;
+                }
+
+                if (resultado.correcto()) {
+
+                    Toast.makeText(
+                            requireContext(),
+                            "Estado actualizado correctamente",
+                            Toast.LENGTH_LONG
+                    ).show();
+
+                } else {
+
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle("No se pudo actualizar")
+                            .setMessage(resultado.error)
+                            .setPositiveButton("Aceptar", null)
+                            .show();
+                }
+
+                cargarPedidos();
+            });
+
+        }).start();
     }
+
 
 
 
