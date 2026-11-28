@@ -59,7 +59,6 @@ public class MainActivity extends AppCompatActivity {
         prefs.clearLegacyPassword();
 
 
-// Recuperar el JWT guardado al iniciar la aplicacion.
         if (prefs.isLoggedIn() && !ApiSession.tieneToken()) {
 
             String tokenGuardado = SesionSegura.recuperar(this);
@@ -77,8 +76,6 @@ public class MainActivity extends AppCompatActivity {
         }
 
 
-        // Una sesión anterior de Room no es suficiente
-        // para acreditar una sesión válida del servidor.
         if (prefs.isLoggedIn() && ApiSession.tieneToken()) {
 
             Usuario actual = usuarios.porId(
@@ -339,8 +336,6 @@ public class MainActivity extends AppCompatActivity {
                     String rolPerfil =
                             perfil.get("rol").getAsString();
 
-                    // Comprobar que el perfil verificado
-                    // corresponde al login solicitado.
                     if (!correo.equalsIgnoreCase(correoPerfil)
                             || !usuarioServidor.equalsIgnoreCase(
                             usuarioPerfil
@@ -358,8 +353,6 @@ public class MainActivity extends AppCompatActivity {
                         return;
                     }
 
-                    // Vincular solo despues de la
-                    // autenticacion y verificacion JWT.
                     Usuario usuarioLocal =
                             usuarios.vincularCuentaVerificada(
                                     usuarioPerfil,

@@ -37,7 +37,6 @@ public class SplashActivity extends AppCompatActivity {
         PrefManager prefs = new PrefManager(this);
         UsuarioRepository usuarios = new UsuarioRepository(this);
 
-        // Mantener la sincronización existente.
         UsuarioCloudSync.solicitar(this);
 
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
@@ -56,8 +55,6 @@ public class SplashActivity extends AppCompatActivity {
 
             if (sesionLocal && usuarioLocal != null) {
 
-                // Nunca abrir HomeActivity directamente.
-                // MainActivity verificará el JWT con Flask.
 
                 Log.d(
                         TAG,
@@ -71,8 +68,6 @@ public class SplashActivity extends AppCompatActivity {
 
             } else {
 
-                // No hay una sesión local válida.
-                // Limpiar los datos de sesión, no las cuentas.
 
                 prefs.logout();
                 ApiSession.cerrarSesion();

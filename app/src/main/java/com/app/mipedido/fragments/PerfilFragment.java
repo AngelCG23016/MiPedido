@@ -289,7 +289,6 @@ public class PerfilFragment extends Fragment {
                                     return;
                                 }
 
-                                // Flask ya confirmó el cambio.
                                 boolean localOk = repo.actualizar(
                                         actual.id,
                                         n,

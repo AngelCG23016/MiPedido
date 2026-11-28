@@ -123,7 +123,6 @@ public class DetalleProductoActivity extends AppCompatActivity {
                 binding.chipColores.getCheckedChipId()
         );
 
-        // Validar caracteristicas obligatorias.
 
         String advertencia = "";
 

@@ -32,7 +32,6 @@ public final class IdentidadSync {
 
         id = UUID.randomUUID().toString();
 
-        // Guardar antes de usar este identificador.
         boolean guardado = prefs.edit()
                 .putString(KEY_INSTALACION, id)
                 .commit();

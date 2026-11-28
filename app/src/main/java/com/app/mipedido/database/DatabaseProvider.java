@@ -100,7 +100,7 @@ public final class DatabaseProvider {
                 }
             };
 
-    // NUEVA MIGRACION: ROOM 5 A ROOM 6
+    // BD
     private static final Migration MIGRATION_5_6 =
             new Migration(5, 6) {
 
@@ -109,14 +109,11 @@ public final class DatabaseProvider {
                         @NonNull SupportSQLiteDatabase db
                 ) {
 
-                    // Agregar identificador remoto sin borrar datos
                     db.execSQL(
                             "ALTER TABLE `productos` " +
                                     "ADD COLUMN `idRemoto` TEXT"
                     );
 
-                    // Conservar la relación con los documentos
-                    // antiguos de Firestore, cuyos IDs son números.
                     db.execSQL(
                             "UPDATE `productos` " +
                                     "SET `idRemoto` = CAST(`id` AS TEXT)"

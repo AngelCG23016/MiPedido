@@ -35,7 +35,7 @@ public final class ProductoApiMapper {
         return json;
     }
 
-    // Convierte el JSON de GET /api/productos en una entidad Room.
+    // API / BD
 
     public static Producto desdeApi(JsonObject json) {
 

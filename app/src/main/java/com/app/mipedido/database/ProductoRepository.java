@@ -121,7 +121,6 @@ public class ProductoRepository {
             return;
         }
 
-        // No volver a subir imagenes descargadas del servidor.
         if (ImagenesProducto.esDescargada(context, imagen)) {
             return;
         }

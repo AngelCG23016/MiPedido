@@ -3,7 +3,6 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Paleta elegante / minimalista basada en diseno_referencia -->
     <color name="elegant_primary">#232323</color>
     <color name="elegant_on_primary">#FFFFFF</color>
     <color name="elegant_primary_container">#444444</color>

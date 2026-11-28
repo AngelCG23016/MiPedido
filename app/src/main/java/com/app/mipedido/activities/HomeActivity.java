@@ -72,7 +72,6 @@ public class HomeActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // WorkManager espera una conexion antes de ejecutar el trabajo.
         actualizarCatalogo();
     }
 

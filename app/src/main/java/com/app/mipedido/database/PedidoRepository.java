@@ -203,7 +203,6 @@ public class PedidoRepository {
                     JsonObject remoto = consulta.body()
                             .getAsJsonObject("pedido");
 
-                    // Verificar el pedido usando la API.
                     PedidoLocal recuperado =
                             PedidoApiMapper.convertir(db, remoto);
 
@@ -218,8 +217,6 @@ public class PedidoRepository {
                         );
                     }
 
-                    // Reenviar la solicitud original.
-                    // Flask verifica el propietario y evita duplicados.
                     Response<JsonObject> confirmacion =
                             api.crearPedido(token, solicitud).execute();
 
@@ -278,9 +275,6 @@ public class PedidoRepository {
                         );
                     }
 
-                    // El pedido anterior no existe en el
-                    // servidor. Permitir descartar la
-                    // solicitud pendiente.
 
                     boolean eliminado = pendientes.edit()
                             .remove(clave)

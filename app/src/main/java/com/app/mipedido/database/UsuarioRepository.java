@@ -70,8 +70,6 @@ public class UsuarioRepository {
             String clave,
             String rolServidor
     ) {
-        // Este metodo SOLO debe llamarse despues
-        // de verificar el JWT con Flask.
 
         if (nombre == null || correo == null
                 || clave == null || clave.isEmpty()) {
@@ -95,7 +93,6 @@ public class UsuarioRepository {
         Usuario porCorreo = buscarPorCorreo(correo);
         Usuario porNombre = buscar(nombre);
 
-        // Evitar vincular dos cuentas locales diferentes.
         if (porCorreo != null && porNombre != null
                 && porCorreo.id != porNombre.id) {
             throw new IllegalStateException(
@@ -103,8 +100,6 @@ public class UsuarioRepository {
             );
         }
 
-        // Si el nombre ya existe con otro correo,
-        // NO vincular automaticamente.
         if (porNombre != null && porCorreo == null) {
             throw new IllegalStateException(
                     "El nombre pertenece a otra cuenta local"
@@ -113,16 +108,12 @@ public class UsuarioRepository {
 
         if (porCorreo != null) {
 
-            // No mezclar cuentas con nombres diferentes.
             if (!porCorreo.usuario.equalsIgnoreCase(nombre)) {
                 throw new IllegalStateException(
                         "El correo local pertenece a otro usuario"
                 );
             }
 
-            // Conservamos el ID local.
-            // Actualizamos el hash usando la contraseña
-            // que Flask acaba de autenticar.
             asignarClave(porCorreo, clave);
 
             porCorreo.rol = rol;
@@ -136,7 +127,6 @@ public class UsuarioRepository {
             return dao.porId(porCorreo.id);
         }
 
-        // Cuenta válida en Flask que no existe en Room.
         Usuario nuevo = new Usuario();
 
         nuevo.usuario = nombre;
