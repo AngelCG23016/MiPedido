@@ -17,46 +17,37 @@ import retrofit2.http.Multipart;
 import retrofit2.http.Part;
 
 public interface ApiService {
-
-    // Verificar conexión con Flask
     @GET("api/health")
     Call<JsonObject> verificarServidor();
 
-    // Obtener todos los productos
     @GET("api/productos")
     Call<JsonObject> obtenerProductos();
 
-    // Obtener un producto específico
     @GET("api/productos/{id}")
     Call<JsonObject> obtenerProducto(
             @Path("id") String id
     );
 
-    // Registrar usuario con nombre, correo y contraseña
     @POST("api/auth/registro")
     Call<JsonObject> registrarUsuario(
             @Body RegistroRequest datos
     );
 
-    // Iniciar sesión con correo y contraseña
     @POST("api/auth/login")
     Call<JsonObject> iniciarSesion(
             @Body LoginRequest datos
     );
 
-    // Consultar perfil con token JWT
     @GET("api/auth/perfil")
     Call<JsonObject> obtenerPerfil(
             @Header("Authorization") String token
     );
 
-    // Comprobar permisos de administrador
     @GET("api/admin/verificar")
     Call<JsonObject> verificarAdministrador(
             @Header("Authorization") String token
     );
 
-    // Crear producto desde Flask
     @POST("api/productos")
     Call<JsonObject> crearProducto(
             @Header("Authorization") String token,
@@ -64,7 +55,6 @@ public interface ApiService {
             @Body JsonObject producto
     );
 
-    // Actualizar producto desde Flask
     @PUT("api/productos/{id}")
     Call<JsonObject> actualizarProducto(
             @Header("Authorization") String token,
@@ -72,7 +62,6 @@ public interface ApiService {
             @Body JsonObject producto
     );
 
-    // Eliminar producto desde Flask
     @DELETE("api/productos/{id}")
     Call<JsonObject> eliminarProducto(
             @Header("Authorization") String token,
@@ -97,27 +86,23 @@ public interface ApiService {
     );
 
 
-    // Crear pedido
     @POST("api/pedidos")
     Call<JsonObject> crearPedido(
             @Header("Authorization") String token,
             @Body JsonObject datos
     );
 
-    // Consultar pedidos
     @GET("api/pedidos")
     Call<JsonObject> obtenerPedidos(
             @Header("Authorization") String token
     );
 
-    // Consultar un pedido
     @GET("api/pedidos/{id}")
     Call<JsonObject> obtenerPedido(
             @Header("Authorization") String token,
             @Path("id") String id
     );
 
-    // Cambiar estado del pedido
     @PUT("api/pedidos/{id}/estado")
     Call<JsonObject> actualizarEstadoPedido(
             @Header("Authorization") String token,
@@ -145,4 +130,10 @@ public interface ApiService {
     );
 
 
+    @PUT("api/pedidos/{id}/cancelar")
+    Call<JsonObject> cancelarPedido(
+            @Header("Authorization") String token,
+            @Path("id") String id,
+            @Body JsonObject datos
+    );
 }

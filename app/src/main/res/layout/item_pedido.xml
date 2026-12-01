@@ -56,5 +56,15 @@
             android:textColor="?attr/colorOnSurface"
             android:textSize="16sp"
             android:textStyle="bold" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancelarPedido"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Cancelar pedido"
+            android:textColor="?attr/colorError"
+            android:visibility="gone"
+            app:strokeColor="?attr/colorError" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

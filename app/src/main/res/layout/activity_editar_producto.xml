@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="?attr/colorSurface"
-    android:fitsSystemWindows="true">
-
-    <!-- Toolbar -->
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -25,7 +22,7 @@
             android:layout_height="24dp"
             android:background="@android:color/transparent"
             android:src="@drawable/ic_arrow_back"
-            android:tint="?attr/colorOnPrimary"/>
+            android:tint="?attr/colorOnPrimary" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -34,7 +31,7 @@
             android:text="Editar Producto"
             android:textColor="?attr/colorOnPrimary"
             android:textSize="20sp"
-            android:textStyle="bold"/>
+            android:textStyle="bold" />
     </LinearLayout>
 
     <ScrollView
@@ -47,27 +44,23 @@
             android:orientation="vertical"
             android:padding="20dp">
 
-            <!-- Imagen -->
-
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/imgProducto"
                 android:layout_width="120dp"
                 android:layout_height="120dp"
                 android:layout_gravity="center"
-                android:src="@drawable/ic_inventory_24"
                 android:scaleType="centerCrop"
-                app:shapeAppearanceOverlay="@style/CircularImageView"/>
+                android:src="@drawable/ic_inventory_24"
+                app:shapeAppearanceOverlay="@style/CircularImageView" />
 
             <Button
                 android:id="@+id/btnImagen"
                 android:layout_width="match_parent"
                 android:layout_height="55dp"
                 android:layout_marginTop="16dp"
-                android:text="Seleccionar Imagen"
                 android:backgroundTint="?attr/colorPrimary"
-                android:textColor="?attr/colorOnPrimary"/>
-
-            <!-- Nombre -->
+                android:text="Seleccionar Imagen"
+                android:textColor="?attr/colorOnPrimary" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
@@ -78,10 +71,8 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etNombre"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content" />
             </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- SKU -->
 
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
@@ -92,62 +83,118 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etSku"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content" />
             </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Categoria -->
 
             <!-- Categoria -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
                 android:text="Categoría"
-                android:textStyle="bold"
                 android:textColor="?attr/colorOnSurface"
-                android:layout_marginTop="16dp"/>
+                android:textStyle="bold" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chipGroupCategoria"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                app:singleSelection="true"
-                app:selectionRequired="true">
+                app:selectionRequired="true"
+                app:singleSelection="true">
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipCamisas"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Camisas"
-                    android:checkable="true"/>
+                    android:checkable="true"
+                    android:text="Camisas" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipPantalones"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Pantalones"
-                    android:checkable="true"/>
+                    android:checkable="true"
+                    android:text="Pantalones" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipShorts"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Shorts"
-                    android:checkable="true"/>
+                    android:checkable="true"
+                    android:text="Shorts" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipZapatos"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Zapatos"
-                    android:checkable="true"/>
+                    android:checkable="true"
+                    android:text="Zapatos" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipChalecos"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Chalecos"
-                    android:checkable="true"/>
+                    android:checkable="true"
+                    android:text="Chalecos" />
+
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Genero -->
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Género"
+                android:textColor="?attr/colorOnSurface"
+                android:textStyle="bold" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupGenero"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:chipSpacingHorizontal="8dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipGeneroHombre"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="Hombre"
+                    android:textColor="@color/genero_chip_text"
+                    app:chipBackgroundColor="@color/genero_chip_bg"
+                    app:chipStrokeColor="?attr/colorOutline"
+                    app:chipStrokeWidth="1dp"
+                    app:checkedIconVisible="false" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipGeneroMujer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:text="Mujer"
+                    android:textColor="@color/genero_chip_text"
+                    app:chipBackgroundColor="@color/genero_chip_bg"
+                    app:chipStrokeColor="?attr/colorOutline"
+                    app:chipStrokeWidth="1dp"
+                    app:checkedIconVisible="false" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipGeneroUnisex"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:checked="true"
+                    android:text="Unisex"
+                    android:textColor="@color/genero_chip_text"
+                    app:chipBackgroundColor="@color/genero_chip_bg"
+                    app:chipStrokeColor="?attr/colorOutline"
+                    app:chipStrokeWidth="1dp"
+                    app:checkedIconVisible="false" />
 
             </com.google.android.material.chip.ChipGroup>
 
@@ -163,7 +210,7 @@
                     android:id="@+id/etPrecio"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal"/>
+                    android:inputType="numberDecimal" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Stock -->
@@ -178,10 +225,8 @@
                     android:id="@+id/etStock"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="number"/>
+                    android:inputType="number" />
             </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Stock minimo -->
 
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
@@ -193,19 +238,17 @@
                     android:id="@+id/etMinimo"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="number"/>
+                    android:inputType="number" />
             </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Boton guardar -->
 
             <Button
                 android:id="@+id/btnGuardar"
                 android:layout_width="match_parent"
                 android:layout_height="55dp"
                 android:layout_marginTop="24dp"
+                android:backgroundTint="?attr/colorPrimary"
                 android:text="Guardar Producto"
-                android:textColor="?attr/colorOnPrimary"
-                android:backgroundTint="?attr/colorPrimary"/>
+                android:textColor="?attr/colorOnPrimary" />
 
         </LinearLayout>
 

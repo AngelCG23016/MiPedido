@@ -73,7 +73,6 @@ public final class ApiAuthTest {
                                 "LOGIN FLASK CORRECTO. Rol: " + rol
                         );
 
-                        // Probar el JWT en un endpoint protegido.
                         probarPerfil(servicio, token);
                     }
 

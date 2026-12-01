@@ -11,6 +11,7 @@
         android:layout_height="56dp"
         android:background="?attr/colorPrimary"
         android:gravity="center_vertical"
+
         android:paddingHorizontal="16dp">
 
         <TextView

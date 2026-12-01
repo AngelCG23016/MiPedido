@@ -22,6 +22,7 @@ import com.app.mipedido.databinding.FragmentAgregarProductoBinding;
 import com.app.mipedido.utils.ImagenesProducto;
 import android.content.Context;
 import android.util.Log;
+import com.app.mipedido.activities.HomeActivity;
 
 public class AgregarProductoFragment extends Fragment {
 
@@ -163,6 +164,12 @@ public class AgregarProductoFragment extends Fragment {
     }
 
 
+    private String obtenerGenero() {
+        int id = binding.chipGroupGenero.getCheckedChipId();
+        return id == R.id.chipGeneroHombre ? "Hombre"
+                : id == R.id.chipGeneroMujer ? "Mujer" : "Unisex";
+    }
+
     private String obtenerCategoria() {
 
         int id =
@@ -201,6 +208,8 @@ public class AgregarProductoFragment extends Fragment {
             producto.setCategoria(
                     obtenerCategoria());
 
+            producto.setGenero(obtenerGenero());
+
             producto.setPrecio(
                     Double.parseDouble(
                             binding.etPrecio.getText().toString()
@@ -231,6 +240,10 @@ public class AgregarProductoFragment extends Fragment {
 
             limpiar();
 
+            if (requireActivity() instanceof HomeActivity) {
+                ((HomeActivity) requireActivity()).irACatalogo();
+            }
+
         } catch (Exception e){
 
             Toast.makeText(
@@ -242,6 +255,7 @@ public class AgregarProductoFragment extends Fragment {
     }
 
     private void limpiar() {
+        binding.chipGroupGenero.check(R.id.chipGeneroUnisex);
 
         binding.etNombre.setText("");
         binding.etSku.setText("");

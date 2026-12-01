@@ -121,7 +121,6 @@ public class ProductoRepository {
             return;
         }
 
-        // No volver a subir imagenes descargadas del servidor.
         if (ImagenesProducto.esDescargada(context, imagen)) {
             return;
         }
@@ -161,6 +160,7 @@ public class ProductoRepository {
             json.put("nombre", p.getNombre());
             json.put("sku", p.getSku());
             json.put("categoria", p.getCategoria());
+            json.put("genero", p.getGenero());
             json.put("precio", p.getPrecio());
             json.put("stock", p.getStock());
             json.put("stockMinimo", p.getStockMinimo());

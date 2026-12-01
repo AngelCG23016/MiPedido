@@ -90,7 +90,6 @@ public class RegisterActivity extends AppCompatActivity {
         String pass = edtPassword.getText().toString();
         String confirm = edtConfirmar.getText().toString();
 
-        // Validaciones de usuario
         if (!user.matches("[a-z0-9_.-]{3,40}")) {
             edtUsuario.setError(
                     "De 3 a 40 caracteres: letras, números, punto o guion"
@@ -98,7 +97,6 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        // Validaciones de correo
         if (email.length() > 254 ||
                 !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
 
@@ -106,7 +104,6 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        // Se conserva la regla de contraseña de MiPedido
         if (pass.length() < 8 ||
                 pass.length() > 128 ||
                 !pass.matches("[a-zA-Z0-9]+")) {
@@ -124,7 +121,6 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        // Evitar duplicados en Room antes de llamar a Flask
         if (usuarios.buscar(user) != null) {
             edtUsuario.setError("Usuario ya registrado");
             return;
@@ -239,7 +235,6 @@ public class RegisterActivity extends AppCompatActivity {
 
         try {
 
-            // Comprobar nuevamente antes de insertar
             if (usuarios.buscar(user) != null ||
                     usuarios.buscarPorCorreo(email) != null) {
 
@@ -270,7 +265,6 @@ public class RegisterActivity extends AppCompatActivity {
                 return;
             }
 
-            // Mantener sincronización actual con Firestore
             UsuarioCloudSync.solicitar(
                     getApplicationContext()
             );

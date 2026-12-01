@@ -1,6 +1,8 @@
 package com.app.mipedido.activities;
 
 import android.os.Bundle;
+import android.content.Context;
+import com.app.mipedido.utils.TemaCloud;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
@@ -22,6 +24,12 @@ public class HomeActivity extends AppCompatActivity {
     private ActivityHomeBinding binding;
 
     @Override
+    protected void attachBaseContext(Context newBase) {
+        TemaCloud.aplicar(newBase);
+        super.attachBaseContext(newBase);
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityHomeBinding.inflate(getLayoutInflater());
@@ -31,10 +39,6 @@ public class HomeActivity extends AppCompatActivity {
         PrefManager prefs = new PrefManager(this);
         binding.bottomNavigation.getMenu().clear();
         binding.bottomNavigation.inflateMenu(prefs.isAdmin() ? R.menu.home_menu_admin : R.menu.home_menu);
-
-        if (savedInstanceState == null) {
-            loadFragment(new InicioFragment());
-        }
 
         binding.bottomNavigation.setOnItemSelectedListener(item -> {
             Fragment selectedFragment = null;
@@ -62,12 +66,20 @@ public class HomeActivity extends AppCompatActivity {
             }
             return false;
         });
+
+        if (savedInstanceState == null) {
+            int destino = getIntent().getIntExtra("nav_target", 0);
+            if (destino != 0) {
+                binding.bottomNavigation.setSelectedItemId(destino);
+            } else {
+                loadFragment(new InicioFragment());
+            }
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        // WorkManager espera una conexion antes de ejecutar el trabajo.
         actualizarCatalogo();
     }
 
@@ -80,6 +92,10 @@ public class HomeActivity extends AppCompatActivity {
 
     public void irACarrito() {
         binding.bottomNavigation.setSelectedItemId(R.id.nav_cart);
+    }
+
+    public void irACatalogo() {
+        binding.bottomNavigation.setSelectedItemId(R.id.nav_products);
     }
 
     public void irAPedidos() {

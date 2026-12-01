@@ -174,7 +174,40 @@ public class MisPedidosFragment extends Fragment {
         rv.setAdapter(new Adapter(pedidos));
     }
 
-    static class Adapter
+    private boolean cancelando = false;
+
+    private void confirmarCancelacion(PedidoLocal pedido) {
+        if (cancelando || !isAdded() || !"Pendiente".equals(pedido.estado)) return;
+        final String token = ApiSession.obtenerAutorizacion();
+        if (token == null) return;
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle("Cancelar pedido")
+                .setMessage("¿Deseas cancelar este pedido? Esta acción no se puede deshacer.")
+                .setNegativeButton("Volver", null)
+                .setPositiveButton("Sí, cancelar", (d, w) -> {
+                    if (cancelando || !token.equals(ApiSession.obtenerAutorizacion())) return;
+                    cancelando = true;
+                    final Context contexto = requireContext().getApplicationContext();
+                    final View vista = getView();
+                    new Thread(() -> {
+                        PedidoRepository.Resultado resultado =
+                                new PedidoRepository(contexto).cancelarPedido(pedido.id, token);
+                        new Handler(Looper.getMainLooper()).post(() -> {
+                            cancelando = false;
+                            if (!isAdded() || getView() == null
+                                    || !token.equals(ApiSession.obtenerAutorizacion())) return;
+                            if (getView() == vista) {
+                                android.widget.Toast.makeText(requireContext(),
+                                        resultado.correcto() ? "Pedido cancelado correctamente" : resultado.error,
+                                        android.widget.Toast.LENGTH_LONG).show();
+                            }
+                            cargarPedidos();
+                        });
+                    }).start();
+                }).show();
+    }
+
+    class Adapter
             extends RecyclerView.Adapter<Adapter.VH> {
 
         private final List<PedidoLocal> data;
@@ -215,6 +248,10 @@ public class MisPedidosFragment extends Fragment {
             );
 
             h.estado.setText(pedido.estado);
+            h.estado.setTextColor(android.graphics.Color.parseColor(
+                    "Cancelado".equals(pedido.estado) ? "#D32F2F" : "#2E7D32"));
+            h.cancelar.setVisibility("Pendiente".equals(pedido.estado) ? View.VISIBLE : View.GONE);
+            h.cancelar.setOnClickListener(v -> confirmarCancelacion(pedido));
 
             h.fecha.setText(pedido.fecha);
 
@@ -267,7 +304,7 @@ public class MisPedidosFragment extends Fragment {
             return data.size();
         }
 
-        static class VH
+        class VH
                 extends RecyclerView.ViewHolder {
 
             TextView id;
@@ -275,10 +312,12 @@ public class MisPedidosFragment extends Fragment {
             TextView fecha;
             TextView detalle;
             TextView total;
+            View cancelar;
 
             VH(View v) {
 
                 super(v);
+                cancelar = v.findViewById(R.id.btnCancelarPedido);
 
                 id = v.findViewById(
                         R.id.tvPedidoId

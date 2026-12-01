@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -59,6 +60,12 @@ public class EditarProductoActivity extends AppCompatActivity {
         );
     }
 
+    private String obtenerGenero() {
+        int id = binding.chipGroupGenero.getCheckedChipId();
+        return id == R.id.chipGeneroHombre ? "Hombre"
+                : id == R.id.chipGeneroMujer ? "Mujer" : "Unisex";
+    }
+
     private String obtenerCategoria() {
 
         int id =
@@ -107,23 +114,11 @@ public class EditarProductoActivity extends AppCompatActivity {
 
         imagenSeleccionada = producto.getImagen();
 
-        try {
+        cargarImagen(binding.imgProducto, imagenSeleccionada);
 
-            if(imagenSeleccionada != null &&
-                    !imagenSeleccionada.isEmpty()) {
-
-                binding.imgProducto.setImageURI(
-                        Uri.parse(imagenSeleccionada)
-                );
-            }
-
-        } catch (Exception e){
-
-            binding.imgProducto.setImageResource(
-                    android.R.drawable.ic_menu_gallery
-            );
-        }
-
+        binding.chipGroupGenero.check("Hombre".equals(producto.getGenero())
+                ? R.id.chipGeneroHombre : "Mujer".equals(producto.getGenero())
+                ? R.id.chipGeneroMujer : R.id.chipGeneroUnisex);
         switch (producto.getCategoria()) {
 
             case "Camisas":
@@ -273,6 +268,8 @@ public class EditarProductoActivity extends AppCompatActivity {
                     obtenerCategoria()
             );
 
+            producto.setGenero(obtenerGenero());
+
             producto.setPrecio(
                     Double.parseDouble(
                             binding.etPrecio
@@ -318,6 +315,27 @@ public class EditarProductoActivity extends AppCompatActivity {
                     "Complete todos los campos",
                     Toast.LENGTH_SHORT
             ).show();
+        }
+    }
+
+    private void cargarImagen(ImageView view, String valor) {
+        try {
+            if (valor != null && valor.startsWith("drawable:")) {
+                int id = getResources().getIdentifier(
+                        valor.substring("drawable:".length()),
+                        "drawable",
+                        getPackageName()
+                );
+                if (id != 0) {
+                    view.setImageResource(id);
+                    return;
+                }
+            }
+            if (valor != null && !valor.isEmpty()) {
+                view.setImageURI(Uri.parse(valor));
+            }
+        } catch (Exception e) {
+            view.setImageResource(android.R.drawable.ic_menu_gallery);
         }
     }
 }

@@ -79,7 +79,7 @@ public class DetalleProductoActivity extends AppCompatActivity {
 
         super.onResume();
 
-        if(producto != null){
+        if (producto != null) {
 
             ProductoRepository repository =
                     new ProductoRepository(this);
@@ -88,34 +88,77 @@ public class DetalleProductoActivity extends AppCompatActivity {
                     producto.getId()
             );
 
-            if(producto != null){
+            if (producto != null) {
                 cargar();
             }
         }
     }
 
     private void cargar() {
+
         binding.tvNombre.setText(producto.getNombre());
         binding.tvSku.setText(producto.getSku());
         binding.tvCategoria.setText(producto.getCategoria());
-        binding.tvPrecio.setText(String.format(java.util.Locale.getDefault(), "$%.2f", producto.getPrecio()));
-        binding.tvStock.setText(producto.getStock() + " unidades");
+
+        String genero = producto.getGenero();
+
+        if (genero == null || genero.trim().isEmpty()) {
+            genero = "Unisex";
+        }
+
+        binding.tvGenero.setText(genero);
+
+        binding.tvPrecio.setText(
+                String.format(
+                        java.util.Locale.getDefault(),
+                        "$%.2f",
+                        producto.getPrecio()
+                )
+        );
+
+        binding.tvStock.setText(
+                producto.getStock() + " unidades"
+        );
+
         binding.tvEstado.setText(producto.getEstado());
-        binding.tvCantidadDetalle.setText(String.valueOf(cantidad));
-        binding.btnAgregarCarrito.setEnabled(producto.getStock() > 0);
-        if (producto.getStock() <= 0) binding.btnAgregarCarrito.setText("Producto agotado");
+
+        binding.tvCantidadDetalle.setText(
+                String.valueOf(cantidad)
+        );
+
+        binding.btnAgregarCarrito.setEnabled(
+                producto.getStock() > 0
+        );
+
+        if (producto.getStock() <= 0) {
+            binding.btnAgregarCarrito.setText("Producto agotado");
+        } else {
+            binding.btnAgregarCarrito.setText("Agregar al carrito");
+        }
 
         try {
-            if (producto.getImagen() != null && !producto.getImagen().isEmpty()) {
-                binding.imgProducto.setImageURI(Uri.parse(producto.getImagen()));
+
+            if (producto.getImagen() != null
+                    && !producto.getImagen().isEmpty()) {
+
+                binding.imgProducto.setImageURI(
+                        Uri.parse(producto.getImagen())
+                );
+
             } else {
-                binding.imgProducto.setImageResource(R.drawable.ic_inventory_24);
+
+                binding.imgProducto.setImageResource(
+                        R.drawable.ic_inventory_24
+                );
             }
+
         } catch (Exception e) {
-            binding.imgProducto.setImageResource(R.drawable.ic_inventory_24);
+
+            binding.imgProducto.setImageResource(
+                    R.drawable.ic_inventory_24
+            );
         }
     }
-
 
 
     private void agregarAlCarrito() {
@@ -129,8 +172,6 @@ public class DetalleProductoActivity extends AppCompatActivity {
         String color = textoChip(
                 binding.chipColores.getCheckedChipId()
         );
-
-        // Validar caracteristicas obligatorias.
 
         String advertencia = "";
 

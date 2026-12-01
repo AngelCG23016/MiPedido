@@ -12,15 +12,14 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 
+import com.app.mipedido.Adapter.ProductoCatalogoAdapter;
 import com.app.mipedido.R;
-import com.app.mipedido.Adapter.ProductoAdapter;
 import com.app.mipedido.database.Producto;
 import com.app.mipedido.database.ProductoRepository;
 import com.app.mipedido.databinding.FragmentListaProductosBinding;
 import com.app.mipedido.utils.PrefManager;
-
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.ArrayList;
@@ -31,17 +30,16 @@ public class ListaProductosFragment extends Fragment {
 
     private FragmentListaProductosBinding binding;
 
-    private ProductoAdapter adapter;
+    private ProductoCatalogoAdapter adapter;
 
-    private final ArrayList<Producto> productos =
-            new ArrayList<>();
+    private final ArrayList<Producto> productos = new ArrayList<>();
 
-    private final ArrayList<Producto> productosVisibles =
-            new ArrayList<>();
+    private final ArrayList<Producto> productosVisibles = new ArrayList<>();
 
     private String categoriaSeleccionada = "Todos";
 
     private String textoBusqueda = "";
+    private String generoSeleccionado = "Todos";
 
     @Override
     public View onCreateView(
@@ -49,18 +47,15 @@ public class ListaProductosFragment extends Fragment {
             ViewGroup container,
             Bundle savedInstanceState
     ) {
-
         binding = FragmentListaProductosBinding.inflate(
                 inflater,
                 container,
                 false
         );
 
-        PrefManager prefs =
-                new PrefManager(requireContext());
+        PrefManager prefs = new PrefManager(requireContext());
 
         if (prefs.isAdmin()) {
-
             return crearVistaAdministrador();
         }
 
@@ -72,25 +67,43 @@ public class ListaProductosFragment extends Fragment {
             @NonNull View view,
             Bundle savedInstanceState
     ) {
-
         super.onViewCreated(view, savedInstanceState);
 
         configurarRecyclerView();
-
         configurarCategorias();
-
+        binding.chipGroupGenero.setOnCheckedStateChangeListener((group, ids) -> {
+            int id = group.getCheckedChipId();
+            generoSeleccionado = id == R.id.chipGeneroHombre ? "Hombre"
+                    : id == R.id.chipGeneroMujer ? "Mujer" : "Todos";
+            aplicarFiltros();
+        });
         configurarBuscador();
-
         observarProductos();
+        getParentFragmentManager().setFragmentResultListener(
+                "categoria_inicio", getViewLifecycleOwner(), (clave, resultado) -> {
+                    String categoria = resultado.getString("categoria", "Todos");
+                    int id = R.id.chipTodos;
+                    switch (categoria) {
+                        case "Camisas": id = R.id.chipCamisas; break;
+                        case "Pantalones": id = R.id.chipPantalones; break;
+                        case "Shorts": id = R.id.chipShorts; break;
+                        case "Zapatos": id = R.id.chipZapatos; break;
+                        case "Chalecos": id = R.id.chipChalecos; break;
+                    }
+                    binding.chipGroupCategorias.check(id);
+                    filtrarCategoria(categoria);
+                    View chip = binding.getRoot().findViewById(id);
+                    if (chip != null) chip.post(() -> chip.requestRectangleOnScreen(
+                            new android.graphics.Rect(0, 0, chip.getWidth(), chip.getHeight()), true));
+                });
     }
 
     private void configurarRecyclerView() {
-
         binding.rvProductos.setLayoutManager(
-                new LinearLayoutManager(requireContext())
+                new GridLayoutManager(requireContext(), 2)
         );
 
-        adapter = new ProductoAdapter(
+        adapter = new ProductoCatalogoAdapter(
                 requireContext(),
                 productosVisibles
         );
@@ -99,58 +112,44 @@ public class ListaProductosFragment extends Fragment {
     }
 
     private void observarProductos() {
-
         ProductoRepository repository =
                 new ProductoRepository(requireContext());
 
         repository.observarTodos().observe(
                 getViewLifecycleOwner(),
                 lista -> {
-
                     productos.clear();
-
                     if (lista != null) {
-
                         productos.addAll(lista);
                     }
-
                     aplicarFiltros();
                 }
         );
     }
 
     private void configurarCategorias() {
-
         binding.chipTodos.setOnClickListener(
                 v -> filtrarCategoria("Todos")
         );
-
-        binding.chipCamisas.setOnClickListener(
-                v -> filtrarCategoria("Camisas")
-        );
-
+        binding.chipCamisas.setOnClickListener(v -> filtrarCategoria("Camisas"));
         binding.chipPantalones.setOnClickListener(
                 v -> filtrarCategoria("Pantalones")
         );
-
         binding.chipShorts.setOnClickListener(
                 v -> filtrarCategoria("Shorts")
         );
-
         binding.chipZapatos.setOnClickListener(
                 v -> filtrarCategoria("Zapatos")
         );
-
         binding.chipChalecos.setOnClickListener(
                 v -> filtrarCategoria("Chalecos")
         );
     }
 
-    private void configurarBuscador() {
 
+    private void configurarBuscador() {
         binding.etBuscar.addTextChangedListener(
                 new TextWatcher() {
-
                     @Override
                     public void beforeTextChanged(
                             CharSequence s,
@@ -167,38 +166,29 @@ public class ListaProductosFragment extends Fragment {
                             int before,
                             int count
                     ) {
-
-                        textoBusqueda =
-                                normalizar(s.toString());
-
+                        textoBusqueda = normalizar(s.toString());
                         aplicarFiltros();
                     }
 
                     @Override
-                    public void afterTextChanged(
-                            Editable s
-                    ) {
+                    public void afterTextChanged(Editable s) {
                     }
                 }
         );
     }
 
     private void filtrarCategoria(String categoria) {
-
         categoriaSeleccionada = categoria;
-
         aplicarFiltros();
     }
 
     private String normalizar(String texto) {
-
         return texto == null
                 ? ""
                 : texto.trim().toLowerCase(Locale.ROOT);
     }
 
     private void aplicarFiltros() {
-
         if (binding == null || adapter == null) {
             return;
         }
@@ -206,62 +196,53 @@ public class ListaProductosFragment extends Fragment {
         productosVisibles.clear();
 
         for (Producto producto : productos) {
-
             boolean coincideCategoria =
                     "Todos".equals(categoriaSeleccionada)
                             || categoriaSeleccionada.equals(
                             producto.getCategoria()
                     );
 
+            String texto = normalizar(
+                    producto.getNombre() + " "
+                            + producto.getSku() + " "
+                            + producto.getCategoria()
+            );
+
             boolean coincideBusqueda =
                     textoBusqueda.isEmpty()
-                            || normalizar(
-                            producto.getNombre()
-                    ).contains(textoBusqueda)
-                            || normalizar(
-                            producto.getSku()
-                    ).contains(textoBusqueda)
-                            || normalizar(
-                            producto.getCategoria()
-                    ).contains(textoBusqueda);
+                            || texto.contains(textoBusqueda);
 
-            if (coincideCategoria && coincideBusqueda) {
-
+            boolean coincideGenero = "Todos".equals(generoSeleccionado)
+                    || generoSeleccionado.equals(producto.getGenero())
+                    || "Unisex".equals(producto.getGenero());
+            if (coincideCategoria && coincideBusqueda && coincideGenero) {
                 productosVisibles.add(producto);
             }
         }
 
         adapter.notifyDataSetChanged();
-
         actualizarVista(productosVisibles);
     }
 
-    private void actualizarVista(List<Producto> lista) {
 
+    private void actualizarVista(List<Producto> lista) {
         boolean vacia = lista.isEmpty();
 
         binding.tvSinProductos.setText(
                 "No se encontraron productos"
         );
-
         binding.tvSinProductos.setVisibility(
                 vacia ? View.VISIBLE : View.GONE
         );
-
         binding.rvProductos.setVisibility(
                 vacia ? View.GONE : View.VISIBLE
         );
-
         binding.tvResultados.setText(
-                lista.size()
-                        + (lista.size() == 1
-                        ? " resultado"
-                        : " resultados")
+                lista.size() == 1 ? "1 prenda" : lista.size() + " prendas"
         );
     }
 
     private View crearVistaAdministrador() {
-
         FloatingActionButton fab =
                 new FloatingActionButton(requireContext());
 
@@ -276,7 +257,6 @@ public class ListaProductosFragment extends Fragment {
                 contenido.getParent();
 
         if (padre instanceof ViewGroup) {
-
             ((ViewGroup) padre).removeView(contenido);
         }
 
@@ -303,7 +283,6 @@ public class ListaProductosFragment extends Fragment {
         contenedor.addView(fab, fabParams);
 
         fab.setOnClickListener(v ->
-
                 requireActivity()
                         .getSupportFragmentManager()
                         .beginTransaction()
@@ -320,22 +299,16 @@ public class ListaProductosFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-
         if (binding != null) {
-
             binding.rvProductos.setAdapter(null);
         }
 
         adapter = null;
-
         binding = null;
-
         productos.clear();
-
         productosVisibles.clear();
-
         categoriaSeleccionada = "Todos";
-
+        generoSeleccionado = "Todos";
         textoBusqueda = "";
 
         super.onDestroyView();

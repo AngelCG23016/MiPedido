@@ -6,7 +6,6 @@
     android:orientation="vertical"
     android:background="#F5F7FA">
 
-    <!-- Toolbar-->
     <LinearLayout
         android:id="@+id/toolbarUbicacion"
         android:layout_width="match_parent"
@@ -29,7 +28,6 @@
 
     </LinearLayout>
 
-    <!-- Mapa -->
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/mapa"
         android:name="com.google.android.gms.maps.SupportMapFragment"

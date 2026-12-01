@@ -35,7 +35,6 @@ public class ProductoSyncWorker extends Worker {
 
     private static final String TAG = "MiPedidoSync";
 
-    // Direccion centralizada de la API REST.
     private static final String BASE_URL =
             ApiClient.BASE_URL;
 
@@ -83,8 +82,6 @@ public class ProductoSyncWorker extends Worker {
         String autorizacion =
                 ApiSession.obtenerAutorizacion();
 
-// Si WorkManager se ejecuta después de que Android
-// cerró el proceso, recuperar el token cifrado.
         if (autorizacion == null
                 || autorizacion.trim().isEmpty()) {
 
@@ -189,7 +186,6 @@ public class ProductoSyncWorker extends Worker {
                 : Result.success();
     }
 
-    // Descarga publica. No necesita JWT ni genera operaciones de subida.
     private boolean descargarCatalogo(AppDatabase db) {
         try {
             if (isStopped()) return false;
@@ -216,7 +212,6 @@ public class ProductoSyncWorker extends Worker {
                 return false;
             }
 
-            // Validar toda la respuesta antes de modificar Room.
             List<Producto> remotos = new ArrayList<>();
             Set<String> idsRemotos = new HashSet<>();
             Set<String> imagenesFallidas = new HashSet<>();
@@ -267,7 +262,6 @@ public class ProductoSyncWorker extends Worker {
                 Set<String> remotosPendientes = new HashSet<>();
                 boolean hayIdDesconocido = false;
 
-                // Leer la cola dentro de la transaccion, no antes del GET.
                 for (OperacionSync op : db.operacionSyncDao().pendientes()) {
                     localesPendientes.add(op.productoId);
                     Producto local = dao.obtenerPorId(op.productoId);
@@ -328,8 +322,6 @@ public class ProductoSyncWorker extends Worker {
                                         imagenActual
                                 );
 
-                        // Conservar fotografias originales que
-                        // todavia no han sido subidas al servidor.
                         if (imagenOriginalLocal
                                 || imagenesFallidas.contains(id)) {
 
@@ -349,6 +341,7 @@ public class ProductoSyncWorker extends Worker {
                                         local.getCategoria(),
                                         remoto.getCategoria()
                                 )
+                                || !Objects.equals(local.getGenero(), remoto.getGenero())
                                         || Double.compare(
                                         local.getPrecio(),
                                         remoto.getPrecio()
@@ -373,8 +366,6 @@ public class ProductoSyncWorker extends Worker {
                 }
 
 
-                // Eliminar solo registros API ausentes del catalogo completo.
-                // No tocar registros antiguos ni operaciones locales pendientes.
                 for (Producto local : dao.obtenerTodos()) {
                     String id = local.getIdRemoto();
                     if (id != null && id.startsWith("api_")
@@ -413,8 +404,6 @@ public class ProductoSyncWorker extends Worker {
 
         if (local == null) {
 
-            // Buscar si este producto fue eliminado después
-            // de registrarse la operación GUARDAR.
             boolean tieneEliminacionPosterior = false;
 
             List<OperacionSync> pendientes =
@@ -433,9 +422,6 @@ public class ProductoSyncWorker extends Worker {
 
             if (tieneEliminacionPosterior) {
 
-                // El guardado anterior ya no es necesario.
-                // La operación ELIMINAR permanece pendiente
-                // para que Flask elimine el documento remoto.
                 db.operacionSyncDao().quitar(op.id);
 
                 Log.d(
@@ -465,7 +451,6 @@ public class ProductoSyncWorker extends Worker {
                         op.datosJson
                 );
 
-        // PRODUCTO NUEVO: POST
         if (idRemoto == null
                 || idRemoto.trim().isEmpty()) {
 
@@ -510,8 +495,6 @@ public class ProductoSyncWorker extends Worker {
                 return false;
             }
 
-            // Guardamos ID remoto y quitamos la operacion
-            // dentro de una misma transaccion.
             db.runInTransaction(() -> {
 
                 Producto actual = db.productoDao()
@@ -550,7 +533,6 @@ public class ProductoSyncWorker extends Worker {
             return true;
         }
 
-        // PRODUCTO ANTIGUO: NO MODIFICAR AUN
         if (!idRemoto.startsWith("api_")) {
 
             Log.w(
@@ -562,7 +544,6 @@ public class ProductoSyncWorker extends Worker {
             return false;
         }
 
-        // PRODUCTO EXISTENTE: PUT
         Response<JsonObject> respuesta =
                 api.actualizarProducto(
                         autorizacion,
@@ -591,7 +572,6 @@ public class ProductoSyncWorker extends Worker {
         return true;
     }
 
-    // Una fotografia tiene su propia operacion durable en Room.
     private boolean sincronizarImagen(
             AppDatabase db,
             OperacionSync op,
@@ -602,8 +582,6 @@ public class ProductoSyncWorker extends Worker {
                 .getString("imagenLocal");
         Producto local = db.productoDao().obtenerPorId(op.productoId);
 
-        // Si se borro el producto o se selecciono otra imagen,
-        // esta operacion ya no representa la fotografia actual.
         if (local == null || !Objects.equals(origen, local.getImagen())) {
             db.operacionSyncDao().quitar(op.id);
             return true;
@@ -647,8 +625,6 @@ public class ProductoSyncWorker extends Worker {
         String url = cuerpo.get("imagenUrl").getAsString();
         if (url.isEmpty()) return false;
 
-        // Descargar la version definitiva del servidor. Si falla,
-        // se conserva solo SUBIR_IMAGEN, nunca se repite GUARDAR por ello.
         String imagenDescargada = ImagenesProducto.descargar(
                 getApplicationContext(), url);
 
@@ -691,7 +667,6 @@ public class ProductoSyncWorker extends Worker {
             return false;
         }
 
-        // Proteger documentos antiguos de Firestore.
         if (!idRemoto.startsWith("api_")) {
 
             Log.w(
