@@ -101,6 +101,40 @@ public class ListaProductosFragment extends Fragment {
         configurarCategorias();
         configurarBuscador();
         observarProductos();
+        getParentFragmentManager().setFragmentResultListener(
+                "categoria_inicio", getViewLifecycleOwner(), (clave, resultado) -> {
+                    String categoria = resultado.getString("categoria", "Todos");
+                    int id;
+                    switch (categoria) {
+                        case "Camisas":
+                            id = R.id.chipCamisas;
+                            break;
+                        case "Pantalones":
+                            id = R.id.chipPantalones;
+                            break;
+                        case "Shorts":
+                            id = R.id.chipShorts;
+                            break;
+                        case "Zapatos":
+                            id = R.id.chipZapatos;
+                            break;
+                        case "Chalecos":
+                            id = R.id.chipChalecos;
+                            break;
+                        default:
+                            id = R.id.chipTodos;
+                            break;
+                    }
+                    binding.chipGroupCategorias.check(id);
+                    filtrarCategoria(categoria);
+                    View chip = binding.getRoot().findViewById(id);
+                    if (chip != null) {
+                        chip.post(() -> chip.requestRectangleOnScreen(
+                                new android.graphics.Rect(0, 0, chip.getWidth(), chip.getHeight()),
+                                true
+                        ));
+                    }
+                });
     }
 
     private void configurarRecyclerView() {
