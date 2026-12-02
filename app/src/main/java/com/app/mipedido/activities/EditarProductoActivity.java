@@ -61,9 +61,17 @@ public class EditarProductoActivity extends AppCompatActivity {
     }
 
     private String obtenerGenero() {
-        int id = binding.chipGroupGenero.getCheckedChipId();
-        return id == R.id.chipGeneroHombre ? "Hombre"
-                : id == R.id.chipGeneroMujer ? "Mujer" : "Unisex";
+
+        int id = binding.chipGroupGenero
+                .getCheckedChipId();
+
+        if (id == R.id.chipGeneroHombre)
+            return "Hombre";
+
+        if (id == R.id.chipGeneroMujer)
+            return "Mujer";
+
+        return "Unisex";
     }
 
     private String obtenerCategoria() {
@@ -115,6 +123,14 @@ public class EditarProductoActivity extends AppCompatActivity {
         imagenSeleccionada = producto.getImagen();
 
         cargarImagen(binding.imgProducto, imagenSeleccionada);
+
+        binding.chipGroupGenero.check(
+                "Hombre".equals(producto.getGenero())
+                        ? R.id.chipGeneroHombre
+                        : "Mujer".equals(producto.getGenero())
+                        ? R.id.chipGeneroMujer
+                        : R.id.chipGeneroUnisex
+        );
 
         binding.chipGroupGenero.check("Hombre".equals(producto.getGenero())
                 ? R.id.chipGeneroHombre : "Mujer".equals(producto.getGenero())
@@ -268,7 +284,9 @@ public class EditarProductoActivity extends AppCompatActivity {
                     obtenerCategoria()
             );
 
-            producto.setGenero(obtenerGenero());
+            producto.setGenero(
+                    obtenerGenero()
+            );
 
             producto.setPrecio(
                     Double.parseDouble(

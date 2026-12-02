@@ -46,6 +46,11 @@ public class ProductoCatalogoAdapter extends RecyclerView.Adapter<ProductoCatalo
         aplicarEstado(holder.tvEstado, producto.getEstado());
         cargarImagen(holder.imgProducto, producto.getImagen());
 
+        holder.btnFavorito.setOnClickListener(v -> {
+            boolean marcado = "♥".contentEquals(holder.btnFavorito.getText());
+            holder.btnFavorito.setText(marcado ? "♡" : "♥");
+            holder.btnFavorito.setTextColor(marcado ? 0xFF232323 : 0xFFD9A400);
+        });
 
         holder.itemView.setOnClickListener(v -> {
             Intent intent = new Intent(context, DetalleProductoActivity.class);
@@ -73,7 +78,7 @@ public class ProductoCatalogoAdapter extends RecyclerView.Adapter<ProductoCatalo
     }
 
     private String formatearPrecio(double precio) {
-        return String.format(Locale.ROOT, "$%.2f", precio);
+        return String.format(Locale.ROOT, "$%.2f", precio).replace('.', ',');
     }
 
     private void cargarImagen(ImageView view, String valor) {
@@ -86,11 +91,7 @@ public class ProductoCatalogoAdapter extends RecyclerView.Adapter<ProductoCatalo
                     return;
                 }
             }
-            if (valor != null && !valor.isEmpty()) {
-                view.setImageDrawable(null);
-                view.setImageURI(Uri.parse(valor));
-                if (view.getDrawable() == null) view.setImageResource(R.drawable.ic_inventory_24);
-            }
+            if (valor != null && !valor.isEmpty()) view.setImageURI(Uri.parse(valor));
             else view.setImageResource(R.drawable.ic_inventory_24);
         } catch (Exception e) {
             view.setImageResource(R.drawable.ic_inventory_24);
@@ -99,6 +100,7 @@ public class ProductoCatalogoAdapter extends RecyclerView.Adapter<ProductoCatalo
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
         final ImageView imgProducto;
+        final TextView btnFavorito;
         final TextView tvNombre;
         final TextView tvPrecio;
         final TextView tvEstado;
@@ -106,6 +108,7 @@ public class ProductoCatalogoAdapter extends RecyclerView.Adapter<ProductoCatalo
         ViewHolder(View itemView) {
             super(itemView);
             imgProducto = itemView.findViewById(R.id.imgProducto);
+            btnFavorito = itemView.findViewById(R.id.btnFavorito);
             tvNombre = itemView.findViewById(R.id.tvNombre);
             tvPrecio = itemView.findViewById(R.id.tvPrecio);
             tvEstado = itemView.findViewById(R.id.tvEstado);

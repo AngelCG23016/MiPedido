@@ -15,6 +15,7 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
 import com.app.mipedido.R;
+import com.app.mipedido.activities.HomeActivity;
 import com.app.mipedido.database.Producto;
 import com.app.mipedido.database.ProductoRepository;
 import com.app.mipedido.databinding.FragmentAgregarProductoBinding;
@@ -22,7 +23,6 @@ import com.app.mipedido.databinding.FragmentAgregarProductoBinding;
 import com.app.mipedido.utils.ImagenesProducto;
 import android.content.Context;
 import android.util.Log;
-import com.app.mipedido.activities.HomeActivity;
 
 public class AgregarProductoFragment extends Fragment {
 
@@ -165,9 +165,17 @@ public class AgregarProductoFragment extends Fragment {
 
 
     private String obtenerGenero() {
-        int id = binding.chipGroupGenero.getCheckedChipId();
-        return id == R.id.chipGeneroHombre ? "Hombre"
-                : id == R.id.chipGeneroMujer ? "Mujer" : "Unisex";
+
+        int id = binding.chipGroupGenero
+                .getCheckedChipId();
+
+        if (id == R.id.chipGeneroHombre)
+            return "Hombre";
+
+        if (id == R.id.chipGeneroMujer)
+            return "Mujer";
+
+        return "Unisex";
     }
 
     private String obtenerCategoria() {
@@ -208,7 +216,8 @@ public class AgregarProductoFragment extends Fragment {
             producto.setCategoria(
                     obtenerCategoria());
 
-            producto.setGenero(obtenerGenero());
+            producto.setGenero(
+                    obtenerGenero());
 
             producto.setPrecio(
                     Double.parseDouble(
@@ -255,6 +264,8 @@ public class AgregarProductoFragment extends Fragment {
     }
 
     private void limpiar() {
+        binding.chipGroupGenero.check(R.id.chipGeneroUnisex);
+
         binding.chipGroupGenero.check(R.id.chipGeneroUnisex);
 
         binding.etNombre.setText("");

@@ -1,6 +1,7 @@
 
 package com.app.mipedido.activities;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
@@ -20,6 +21,12 @@ public class SplashActivity extends AppCompatActivity {
 
     private static final String TAG = "MiPedidoSplash";
     private static final int SPLASH_DELAY = 2000;
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        PrefManager.aplicarTema(newBase);
+        super.attachBaseContext(newBase);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,6 +67,7 @@ public class SplashActivity extends AppCompatActivity {
                 );
 
             } else {
+
 
                 prefs.logout();
                 ApiSession.cerrarSesion();

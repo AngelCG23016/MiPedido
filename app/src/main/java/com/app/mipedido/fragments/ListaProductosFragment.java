@@ -1,5 +1,7 @@
 package com.app.mipedido.fragments;
 
+import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -10,12 +12,15 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.app.mipedido.Adapter.ProductoCatalogoAdapter;
 import com.app.mipedido.R;
+import com.app.mipedido.activities.FiltrosActivity;
 import com.app.mipedido.database.Producto;
 import com.app.mipedido.database.ProductoRepository;
 import com.app.mipedido.databinding.FragmentListaProductosBinding;
@@ -23,6 +28,8 @@ import com.app.mipedido.utils.PrefManager;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -38,8 +45,28 @@ public class ListaProductosFragment extends Fragment {
 
     private String categoriaSeleccionada = "Todos";
 
-    private String textoBusqueda = "";
     private String generoSeleccionado = "Todos";
+
+    private String textoBusqueda = "";
+
+    private final ActivityResultLauncher<Intent> filtrosLauncher =
+            registerForActivityResult(
+                    new ActivityResultContracts.StartActivityForResult(),
+                    result -> {
+
+                        if (result.getResultCode() != Activity.RESULT_OK
+                                || result.getData() == null) {
+                            return;
+                        }
+
+                        String genero = result.getData()
+                                .getStringExtra("genero");
+
+                        if (genero != null) {
+                            seleccionarGenero(genero);
+                        }
+                    }
+            );
 
     @Override
     public View onCreateView(
@@ -70,32 +97,10 @@ public class ListaProductosFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         configurarRecyclerView();
+        configurarGenero();
         configurarCategorias();
-        binding.chipGroupGenero.setOnCheckedStateChangeListener((group, ids) -> {
-            int id = group.getCheckedChipId();
-            generoSeleccionado = id == R.id.chipGeneroHombre ? "Hombre"
-                    : id == R.id.chipGeneroMujer ? "Mujer" : "Todos";
-            aplicarFiltros();
-        });
         configurarBuscador();
         observarProductos();
-        getParentFragmentManager().setFragmentResultListener(
-                "categoria_inicio", getViewLifecycleOwner(), (clave, resultado) -> {
-                    String categoria = resultado.getString("categoria", "Todos");
-                    int id = R.id.chipTodos;
-                    switch (categoria) {
-                        case "Camisas": id = R.id.chipCamisas; break;
-                        case "Pantalones": id = R.id.chipPantalones; break;
-                        case "Shorts": id = R.id.chipShorts; break;
-                        case "Zapatos": id = R.id.chipZapatos; break;
-                        case "Chalecos": id = R.id.chipChalecos; break;
-                    }
-                    binding.chipGroupCategorias.check(id);
-                    filtrarCategoria(categoria);
-                    View chip = binding.getRoot().findViewById(id);
-                    if (chip != null) chip.post(() -> chip.requestRectangleOnScreen(
-                            new android.graphics.Rect(0, 0, chip.getWidth(), chip.getHeight()), true));
-                });
     }
 
     private void configurarRecyclerView() {
@@ -127,11 +132,66 @@ public class ListaProductosFragment extends Fragment {
         );
     }
 
+    private void configurarGenero() {
+
+        binding.chipGroupGenero.setOnCheckedStateChangeListener(
+                (group, ids) -> {
+
+                    int id = group.getCheckedChipId();
+
+                    if (id == R.id.chipGeneroHombre) {
+                        generoSeleccionado = "Hombre";
+                    } else if (id == R.id.chipGeneroMujer) {
+                        generoSeleccionado = "Mujer";
+                    } else if (id == R.id.chipGeneroUnisex) {
+                        generoSeleccionado = "Unisex";
+                    } else {
+                        generoSeleccionado = "Todos";
+                    }
+
+                    aplicarFiltros();
+                }
+        );
+    }
+
+    private void seleccionarGenero(String genero) {
+
+        if (binding == null) {
+            return;
+        }
+
+        generoSeleccionado = genero;
+
+        int id;
+
+        switch (genero) {
+            case "Hombre":
+                id = R.id.chipGeneroHombre;
+                break;
+            case "Mujer":
+                id = R.id.chipGeneroMujer;
+                break;
+            case "Unisex":
+                id = R.id.chipGeneroUnisex;
+                break;
+            default:
+                id = R.id.chipGeneroTodos;
+                generoSeleccionado = "Todos";
+                break;
+        }
+
+        binding.chipGroupGenero.check(id);
+        aplicarFiltros();
+    }
+
     private void configurarCategorias() {
         binding.chipTodos.setOnClickListener(
                 v -> filtrarCategoria("Todos")
         );
-        binding.chipCamisas.setOnClickListener(v -> filtrarCategoria("Camisas"));
+        binding.chipCamisas.setOnClickListener(
+                v -> filtrarCategoria("Camisas")
+        );
+        binding.btnFiltros.setOnClickListener(v -> abrirFiltros());
         binding.chipPantalones.setOnClickListener(
                 v -> filtrarCategoria("Pantalones")
         );
@@ -146,6 +206,11 @@ public class ListaProductosFragment extends Fragment {
         );
     }
 
+    private void abrirFiltros() {
+        filtrosLauncher.launch(
+                new Intent(requireContext(), FiltrosActivity.class)
+        );
+    }
 
     private void configurarBuscador() {
         binding.etBuscar.addTextChangedListener(
@@ -195,7 +260,7 @@ public class ListaProductosFragment extends Fragment {
 
         productosVisibles.clear();
 
-        for (Producto producto : productos) {
+        for (Producto producto : ordenarPorSku(productos)) {
             boolean coincideCategoria =
                     "Todos".equals(categoriaSeleccionada)
                             || categoriaSeleccionada.equals(
@@ -205,17 +270,25 @@ public class ListaProductosFragment extends Fragment {
             String texto = normalizar(
                     producto.getNombre() + " "
                             + producto.getSku() + " "
-                            + producto.getCategoria()
+                            + producto.getCategoria() + " "
+                            + producto.getGenero()
             );
 
             boolean coincideBusqueda =
                     textoBusqueda.isEmpty()
                             || texto.contains(textoBusqueda);
 
-            boolean coincideGenero = "Todos".equals(generoSeleccionado)
-                    || generoSeleccionado.equals(producto.getGenero())
-                    || "Unisex".equals(producto.getGenero());
-            if (coincideCategoria && coincideBusqueda && coincideGenero) {
+            boolean coincideGenero =
+                    "Todos".equals(generoSeleccionado)
+                            || generoSeleccionado.equals(
+                            producto.getGenero()
+                    )
+                            || (!"Unisex".equals(generoSeleccionado)
+                            && "Unisex".equals(producto.getGenero()));
+
+            if (coincideCategoria
+                    && coincideBusqueda
+                    && coincideGenero) {
                 productosVisibles.add(producto);
             }
         }
@@ -224,6 +297,11 @@ public class ListaProductosFragment extends Fragment {
         actualizarVista(productosVisibles);
     }
 
+    private ArrayList<Producto> ordenarPorSku(List<Producto> lista) {
+        ArrayList<Producto> ordenada = new ArrayList<>(lista);
+        Collections.sort(ordenada, Comparator.comparing(Producto::getSku));
+        return ordenada;
+    }
 
     private void actualizarVista(List<Producto> lista) {
         boolean vacia = lista.isEmpty();

@@ -78,19 +78,6 @@ public class PerfilFragment extends Fragment {
         view.findViewById(R.id.btnEditarPerfil)
                 .setOnClickListener(v -> editarPerfil());
 
-        androidx.appcompat.widget.SwitchCompat switchTema =
-                view.findViewById(R.id.switchTemaPerfil);
-        switchTema.setChecked(com.app.mipedido.utils.TemaCloud.oscuro(requireContext()));
-        switchTema.setOnCheckedChangeListener((button, marcado) -> {
-            if (guardando) {
-                button.setChecked(com.app.mipedido.utils.TemaCloud.oscuro(requireContext()));
-                return;
-            }
-            if (com.app.mipedido.utils.TemaCloud.oscuro(requireContext()) != marcado) {
-                com.app.mipedido.utils.TemaCloud.cambiar(requireContext(), marcado);
-            }
-        });
-
         view.findViewById(R.id.btnLogout)
                 .setOnClickListener(v ->
                         new AlertDialog.Builder(requireContext())

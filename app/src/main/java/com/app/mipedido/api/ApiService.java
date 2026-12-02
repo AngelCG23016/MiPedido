@@ -17,6 +17,8 @@ import retrofit2.http.Multipart;
 import retrofit2.http.Part;
 
 public interface ApiService {
+
+    // API
     @GET("api/health")
     Call<JsonObject> verificarServidor();
 
@@ -129,11 +131,12 @@ public interface ApiService {
             @Path("id") String id
     );
 
-
     @PUT("api/pedidos/{id}/cancelar")
     Call<JsonObject> cancelarPedido(
             @Header("Authorization") String token,
             @Path("id") String id,
             @Body JsonObject datos
     );
+
+
 }

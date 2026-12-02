@@ -35,6 +35,7 @@ public class ProductoSyncWorker extends Worker {
 
     private static final String TAG = "MiPedidoSync";
 
+    // API
     private static final String BASE_URL =
             ApiClient.BASE_URL;
 
@@ -341,7 +342,10 @@ public class ProductoSyncWorker extends Worker {
                                         local.getCategoria(),
                                         remoto.getCategoria()
                                 )
-                                || !Objects.equals(local.getGenero(), remoto.getGenero())
+                                        || !Objects.equals(
+                                        local.getGenero(),
+                                        remoto.getGenero()
+                                )
                                         || Double.compare(
                                         local.getPrecio(),
                                         remoto.getPrecio()

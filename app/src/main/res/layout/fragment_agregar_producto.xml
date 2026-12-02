@@ -145,7 +145,7 @@
                 android:layout_marginTop="16dp"
                 android:text="Género"
                 android:textColor="?attr/colorOnSurface"
-                android:textStyle="bold" />
+                android:textStyle="bold"/>
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chipGroupGenero"
@@ -166,7 +166,7 @@
                     app:chipBackgroundColor="@color/genero_chip_bg"
                     app:chipStrokeColor="?attr/colorOutline"
                     app:chipStrokeWidth="1dp"
-                    app:checkedIconVisible="false" />
+                    app:checkedIconVisible="false"/>
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipGeneroMujer"
@@ -178,7 +178,7 @@
                     app:chipBackgroundColor="@color/genero_chip_bg"
                     app:chipStrokeColor="?attr/colorOutline"
                     app:chipStrokeWidth="1dp"
-                    app:checkedIconVisible="false" />
+                    app:checkedIconVisible="false"/>
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipGeneroUnisex"
@@ -191,9 +191,11 @@
                     app:chipBackgroundColor="@color/genero_chip_bg"
                     app:chipStrokeColor="?attr/colorOutline"
                     app:chipStrokeWidth="1dp"
-                    app:checkedIconVisible="false" />
+                    app:checkedIconVisible="false"/>
 
             </com.google.android.material.chip.ChipGroup>
+
+            <!-- Precio -->
 
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"

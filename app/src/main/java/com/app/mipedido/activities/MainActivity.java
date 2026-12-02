@@ -58,6 +58,7 @@ public class MainActivity extends AppCompatActivity {
 
         prefs.clearLegacyPassword();
 
+
         if (prefs.isLoggedIn() && !ApiSession.tieneToken()) {
 
             String tokenGuardado = SesionSegura.recuperar(this);
@@ -73,6 +74,7 @@ public class MainActivity extends AppCompatActivity {
                 );
             }
         }
+
 
         if (prefs.isLoggedIn() && ApiSession.tieneToken()) {
 

@@ -8,9 +8,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import android.net.Uri;
-import android.widget.ImageView;
-import com.app.mipedido.activities.DetalleProductoActivity;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.fragment.app.Fragment;
 
 import com.app.mipedido.R;
@@ -58,24 +56,19 @@ public class InicioFragment extends Fragment {
         view.findViewById(R.id.bannerPromo).setOnClickListener(irACatalogo);
         view.findViewById(R.id.tvVerTodoCategorias).setOnClickListener(irACatalogo);
         view.findViewById(R.id.tvVerTodoDestacados).setOnClickListener(irACatalogo);
-        view.findViewById(R.id.categoriaCamisas).setOnClickListener(v -> abrirCategoria("Camisas"));
-        view.findViewById(R.id.categoriaPantalones).setOnClickListener(v -> abrirCategoria("Pantalones"));
-        view.findViewById(R.id.categoriaShorts).setOnClickListener(v -> abrirCategoria("Shorts"));
-        view.findViewById(R.id.categoriaZapatos).setOnClickListener(v -> abrirCategoria("Zapatos"));
-        view.findViewById(R.id.categoriaChalecos).setOnClickListener(v -> abrirCategoria("Chalecos"));
 
-
+        SwitchCompat switchTema = view.findViewById(R.id.switchTemaInicio);
+        switchTema.setChecked(prefManager.isDarkMode());
+        switchTema.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (prefManager.isDarkMode() == isChecked) {
+                return;
+            }
+            prefManager.setDarkMode(isChecked);
+            PrefManager.aplicarTema(requireContext());
+            requireActivity().recreate();
+        });
 
         return view;
-    }
-
-    private void abrirCategoria(String categoria) {
-        BottomNavigationView bottom = requireActivity().findViewById(R.id.bottom_navigation);
-        if (bottom == null) return;
-        Bundle resultado = new Bundle();
-        resultado.putString("categoria", categoria);
-        getParentFragmentManager().setFragmentResult("categoria_inicio", resultado);
-        bottom.setSelectedItemId(R.id.nav_products);
     }
 
     @Override
@@ -104,14 +97,14 @@ public class InicioFragment extends Fragment {
                 cantidad > 0 ? productos.get(0) : null,
                 R.id.tvProducto1,
                 R.id.tvPrecio1,
-                R.id.tvStock1, R.id.destacado1, R.id.imgDestacado1
+                R.id.tvStock1
         );
         aplicarProducto(
                 view,
                 cantidad > 1 ? productos.get(1) : null,
                 R.id.tvProducto2,
                 R.id.tvPrecio2,
-                R.id.tvStock2, R.id.destacado2, R.id.imgDestacado2
+                R.id.tvStock2
         );
     }
 
@@ -120,24 +113,11 @@ public class InicioFragment extends Fragment {
             Producto producto,
             int idNombre,
             int idPrecio,
-            int idStock, int idCard, int idImagen
+            int idStock
     ) {
-        View card = view.findViewById(idCard);
-        card.setVisibility(producto == null ? View.GONE : View.VISIBLE);
-        if (producto == null) { card.setOnClickListener(null); return; }
-        ImageView imagen = view.findViewById(idImagen);
-        imagen.setImageDrawable(null);
-        try {
-            if (producto.getImagen() != null && !producto.getImagen().isEmpty()) {
-                imagen.setImageURI(Uri.parse(producto.getImagen()));
-            }
-        } catch (Exception ignored) { }
-        if (imagen.getDrawable() == null) imagen.setImageResource(R.drawable.ic_inventory_24);
-        card.setOnClickListener(v -> {
-            Intent intent = new Intent(requireContext(), DetalleProductoActivity.class);
-            intent.putExtra("id", producto.getId());
-            startActivity(intent);
-        });
+        if (producto == null) {
+            return;
+        }
 
         ((TextView) view.findViewById(idNombre)).setText(producto.getNombre());
         ((TextView) view.findViewById(idPrecio))
@@ -150,6 +130,6 @@ public class InicioFragment extends Fragment {
     }
 
     private String formatearPrecio(double precio) {
-        return String.format(Locale.ROOT, "$%.2f", precio);
+        return String.format(Locale.ROOT, "$%.2f", precio).replace('.', ',');
     }
 }

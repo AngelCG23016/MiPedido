@@ -30,12 +30,16 @@ public final class ProductoApiMapper {
         json.addProperty("nombre", datos.getString("nombre"));
         json.addProperty("sku", datos.getString("sku"));
         json.addProperty("categoria", datos.getString("categoria"));
-        if (datos.has("genero") && !datos.isNull("genero")) json.addProperty("genero", datos.getString("genero"));
+        if (datos.has("genero") && !datos.isNull("genero")) {
+            json.addProperty("genero", datos.getString("genero"));
+        }
         json.addProperty("precio", datos.getDouble("precio"));
         json.addProperty("stock", datos.getInt("stock"));
         json.addProperty("stockMinimo", datos.getInt("stockMinimo"));
         return json;
     }
+
+    // API / BD
 
     public static Producto desdeApi(JsonObject json) {
 
@@ -57,8 +61,12 @@ public final class ProductoApiMapper {
                 json.get("categoria").getAsString()
         );
 
-        producto.setGenero(json.has("genero") && !json.get("genero").isJsonNull()
-                ? json.get("genero").getAsString() : "Unisex");
+        producto.setGenero(
+                json.has("genero")
+                        && !json.get("genero").isJsonNull()
+                        ? json.get("genero").getAsString()
+                        : "Unisex"
+        );
 
         producto.setPrecio(
                 json.get("precio").getAsDouble()

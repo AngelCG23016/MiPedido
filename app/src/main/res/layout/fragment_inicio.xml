@@ -8,8 +8,8 @@
     <LinearLayout
         android:id="@+id/headerInicio"
         android:layout_width="0dp"
-        android:layout_height="56dp"
-        android:background="?attr/colorPrimary"
+        android:layout_height="64dp"
+        android:background="#000000"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="20dp"
@@ -23,7 +23,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="MiPedido"
-            android:textColor="?attr/colorOnPrimary"
+            android:textColor="#FFFFFF"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -35,6 +35,13 @@
             android:text="Mapa"
             android:textColor="#FFFFFF"
             android:textSize="13sp" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switchTemaInicio"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:theme="@style/ThemeOverlay.AppCompat.Dark" />
+
     </LinearLayout>
 
     <ScrollView
@@ -52,8 +59,8 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingStart="20dp"
-            android:paddingTop="20dp"
             android:paddingEnd="20dp"
+            android:paddingTop="20dp"
             android:paddingBottom="24dp">
 
             <TextView
@@ -87,7 +94,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="serif"
-                    android:text="Descubre nuestra colección"
+                    android:text="20% en ropa\nde temporada"
                     android:textColor="#FFFFFF"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -100,6 +107,7 @@
                     android:textColor="#FFFFFF"
                     android:textSize="11sp"
                     android:textStyle="bold" />
+
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
@@ -138,250 +146,136 @@
                     android:text="Ver todo"
                     android:textColor="@color/orange_link"
                     android:textSize="13sp" />
+
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal">
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal"
+                android:weightSum="4">
 
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/categoriaCamisas"
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="0dp"
-                    android:layout_marginEnd="4dp"
                     android:layout_weight="1"
-                    android:clickable="true"
-                    android:contentDescription="Camisas"
-                    android:focusable="true"
-                    app:cardBackgroundColor="?attr/colorSurface"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp"
-                    app:rippleColor="?attr/colorControlHighlight"
-                    app:strokeColor="?attr/colorOutline"
-                    app:strokeWidth="1dp">
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:minHeight="96dp"
-                        android:orientation="vertical"
-                        android:padding="8dp">
-
-                        <ImageView
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:background="@drawable/bg_categoria_cloud"
-                            android:importantForAccessibility="no"
-                            android:padding="8dp"
-                            android:src="@drawable/ic_categoria_camisas"
-                            android:tint="?attr/colorOnPrimaryContainer" />
+                    <FrameLayout
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="@drawable/bg_circle_primary">
 
                         <TextView
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="7dp"
+                            android:layout_height="match_parent"
                             android:gravity="center"
-                            android:text="Camisas"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textSize="12sp"
+                            android:text="X"
+                            android:textColor="?attr/colorOnPrimary"
+                            android:textSize="22sp"
                             android:textStyle="bold" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
 
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/categoriaPantalones"
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Mujer"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="12sp" />
+
+                </LinearLayout>
+
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:layout_marginEnd="4dp"
                     android:layout_weight="1"
-                    android:clickable="true"
-                    android:contentDescription="Pantalones"
-                    android:focusable="true"
-                    app:cardBackgroundColor="?attr/colorSurface"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp"
-                    app:rippleColor="?attr/colorControlHighlight"
-                    app:strokeColor="?attr/colorOutline"
-                    app:strokeWidth="1dp">
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="@drawable/bg_icon_circle"
+                        android:contentDescription="Hombre"
+                        android:padding="14dp"
+                        app:shapeAppearanceOverlay="@style/CircularImageView"
+                        app:srcCompat="@drawable/ic_shopping_bag_black"
+                        app:tint="?attr/colorOnSurface" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:minHeight="96dp"
-                        android:orientation="vertical"
-                        android:padding="8dp">
+                        android:layout_marginTop="6dp"
+                        android:text="Hombre"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="12sp" />
 
-                        <ImageView
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:background="@drawable/bg_categoria_cloud"
-                            android:importantForAccessibility="no"
-                            android:padding="8dp"
-                            android:src="@drawable/ic_categoria_pantalones"
-                            android:tint="?attr/colorOnPrimaryContainer" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <FrameLayout
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="@drawable/bg_circle_primary">
 
                         <TextView
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="7dp"
+                            android:layout_height="match_parent"
                             android:gravity="center"
-                            android:text="Pantalones"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textSize="12sp"
+                            android:text="X"
+                            android:textColor="?attr/colorOnPrimary"
+                            android:textSize="22sp"
                             android:textStyle="bold" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
 
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/categoriaShorts"
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Abrigos"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="12sp" />
+
+                </LinearLayout>
+
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:layout_marginEnd="0dp"
                     android:layout_weight="1"
-                    android:clickable="true"
-                    android:contentDescription="Shorts"
-                    android:focusable="true"
-                    app:cardBackgroundColor="?attr/colorSurface"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp"
-                    app:rippleColor="?attr/colorControlHighlight"
-                    app:strokeColor="?attr/colorOutline"
-                    app:strokeWidth="1dp">
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="@drawable/bg_icon_circle"
+                        android:contentDescription="Accesorios"
+                        android:padding="14dp"
+                        app:shapeAppearanceOverlay="@style/CircularImageView"
+                        app:srcCompat="@drawable/ic_shopping_bag_black"
+                        app:tint="?attr/colorOnSurface" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:minHeight="96dp"
-                        android:orientation="vertical"
-                        android:padding="8dp">
+                        android:layout_marginTop="6dp"
+                        android:text="Accesorios"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="12sp" />
 
-                        <ImageView
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:background="@drawable/bg_categoria_cloud"
-                            android:importantForAccessibility="no"
-                            android:padding="8dp"
-                            android:src="@drawable/ic_categoria_shorts"
-                            android:tint="?attr/colorOnPrimaryContainer" />
+                </LinearLayout>
 
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="7dp"
-                            android:gravity="center"
-                            android:text="Shorts"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/categoriaZapatos"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="0dp"
-                    android:layout_marginEnd="4dp"
-                    android:layout_weight="1"
-                    android:clickable="true"
-                    android:contentDescription="Zapatos"
-                    android:focusable="true"
-                    app:cardBackgroundColor="?attr/colorSurface"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp"
-                    app:rippleColor="?attr/colorControlHighlight"
-                    app:strokeColor="?attr/colorOutline"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:minHeight="96dp"
-                        android:orientation="vertical"
-                        android:padding="8dp">
-
-                        <ImageView
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:background="@drawable/bg_categoria_cloud"
-                            android:importantForAccessibility="no"
-                            android:padding="8dp"
-                            android:src="@drawable/ic_categoria_zapatos"
-                            android:tint="?attr/colorOnPrimaryContainer" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="7dp"
-                            android:gravity="center"
-                            android:text="Zapatos"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/categoriaChalecos"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:layout_marginEnd="0dp"
-                    android:layout_weight="1"
-                    android:clickable="true"
-                    android:contentDescription="Chalecos"
-                    android:focusable="true"
-                    app:cardBackgroundColor="?attr/colorSurface"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp"
-                    app:rippleColor="?attr/colorControlHighlight"
-                    app:strokeColor="?attr/colorOutline"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:minHeight="96dp"
-                        android:orientation="vertical"
-                        android:padding="8dp">
-
-                        <ImageView
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:background="@drawable/bg_categoria_cloud"
-                            android:importantForAccessibility="no"
-                            android:padding="8dp"
-                            android:src="@drawable/ic_categoria_chalecos"
-                            android:tint="?attr/colorOnPrimaryContainer" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="7dp"
-                            android:gravity="center"
-                            android:text="Chalecos"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
             <LinearLayout
@@ -407,6 +301,7 @@
                     android:text="Ver todo"
                     android:textColor="@color/orange_link"
                     android:textSize="13sp" />
+
             </LinearLayout>
 
             <LinearLayout
@@ -417,13 +312,11 @@
                 android:weightSum="2">
 
                 <LinearLayout
-                    android:id="@+id/destacado1"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:visibility="gone">
+                    android:orientation="vertical">
 
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
@@ -438,13 +331,23 @@
                             android:layout_height="match_parent">
 
                             <ImageView
-                                android:id="@+id/imgDestacado1"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
-                                android:contentDescription="Producto destacado"
+                                android:contentDescription="Blazer Siena"
                                 android:scaleType="centerCrop"
-                                app:srcCompat="@drawable/ic_inventory_24" />
+                                app:srcCompat="@drawable/producto_demo" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="top|end"
+                                android:layout_margin="10dp"
+                                android:text="♡"
+                                android:textColor="#D9A400"
+                                android:textSize="30sp" />
+
                         </FrameLayout>
+
                     </com.google.android.material.card.MaterialCardView>
 
                     <TextView
@@ -452,7 +355,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text=""
+                        android:text="Blazer Siena"
                         android:textColor="?attr/colorOnSurface"
                         android:textSize="13sp" />
 
@@ -460,7 +363,7 @@
                         android:id="@+id/tvStock1"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text=""
+                        android:text="Disponible"
                         android:textColor="#57B894"
                         android:textSize="10sp" />
 
@@ -468,20 +371,19 @@
                         android:id="@+id/tvPrecio1"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text=""
+                        android:text="$89,90"
                         android:textColor="?attr/colorOnSurface"
                         android:textSize="13sp"
                         android:textStyle="bold" />
+
                 </LinearLayout>
 
                 <LinearLayout
-                    android:id="@+id/destacado2"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:visibility="gone">
+                    android:orientation="vertical">
 
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
@@ -496,13 +398,23 @@
                             android:layout_height="match_parent">
 
                             <ImageView
-                                android:id="@+id/imgDestacado2"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
-                                android:contentDescription="Producto destacado"
+                                android:contentDescription="Vestido Noche"
                                 android:scaleType="centerCrop"
-                                app:srcCompat="@drawable/ic_inventory_24" />
+                                app:srcCompat="@drawable/producto_demo" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="top|end"
+                                android:layout_margin="10dp"
+                                android:text="♡"
+                                android:textColor="#232323"
+                                android:textSize="30sp" />
+
                         </FrameLayout>
+
                     </com.google.android.material.card.MaterialCardView>
 
                     <TextView
@@ -510,7 +422,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text=""
+                        android:text="Vestido Noche"
                         android:textColor="?attr/colorOnSurface"
                         android:textSize="13sp" />
 
@@ -518,7 +430,7 @@
                         android:id="@+id/tvStock2"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text=""
+                        android:text="Pocas unidades"
                         android:textColor="#57B894"
                         android:textSize="10sp" />
 
@@ -526,11 +438,13 @@
                         android:id="@+id/tvPrecio2"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text=""
+                        android:text="$35,90"
                         android:textColor="?attr/colorOnSurface"
                         android:textSize="13sp"
                         android:textStyle="bold" />
+
                 </LinearLayout>
+
             </LinearLayout>
 
             <TextView
@@ -541,6 +455,9 @@
                 android:text="0 productos"
                 android:textColor="#9E9E9E"
                 android:textSize="11sp" />
+
         </LinearLayout>
+
     </ScrollView>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
@@ -99,27 +100,9 @@ public class DetalleProductoActivity extends AppCompatActivity {
         binding.tvNombre.setText(producto.getNombre());
         binding.tvSku.setText(producto.getSku());
         binding.tvCategoria.setText(producto.getCategoria());
-
-        String genero = producto.getGenero();
-
-        if (genero == null || genero.trim().isEmpty()) {
-            genero = "Unisex";
-        }
-
-        binding.tvGenero.setText(genero);
-
-        binding.tvPrecio.setText(
-                String.format(
-                        java.util.Locale.getDefault(),
-                        "$%.2f",
-                        producto.getPrecio()
-                )
-        );
-
-        binding.tvStock.setText(
-                producto.getStock() + " unidades"
-        );
-
+        binding.tvGenero.setText(producto.getGenero());
+        binding.tvPrecio.setText(String.format(java.util.Locale.getDefault(), "$%.2f", producto.getPrecio()));
+        binding.tvStock.setText(producto.getStock() + " unidades");
         binding.tvEstado.setText(producto.getEstado());
 
         binding.tvCantidadDetalle.setText(
@@ -136,29 +119,9 @@ public class DetalleProductoActivity extends AppCompatActivity {
             binding.btnAgregarCarrito.setText("Agregar al carrito");
         }
 
-        try {
-
-            if (producto.getImagen() != null
-                    && !producto.getImagen().isEmpty()) {
-
-                binding.imgProducto.setImageURI(
-                        Uri.parse(producto.getImagen())
-                );
-
-            } else {
-
-                binding.imgProducto.setImageResource(
-                        R.drawable.ic_inventory_24
-                );
-            }
-
-        } catch (Exception e) {
-
-            binding.imgProducto.setImageResource(
-                    R.drawable.ic_inventory_24
-            );
-        }
+        cargarImagen(binding.imgProducto, producto.getImagen());
     }
+
 
 
     private void agregarAlCarrito() {
@@ -172,6 +135,7 @@ public class DetalleProductoActivity extends AppCompatActivity {
         String color = textoChip(
                 binding.chipColores.getCheckedChipId()
         );
+
 
         String advertencia = "";
 
@@ -301,5 +265,28 @@ public class DetalleProductoActivity extends AppCompatActivity {
                         null
                 )
                 .show();
+    }
+
+    private void cargarImagen(ImageView view, String valor) {
+        try {
+            if (valor != null && valor.startsWith("drawable:")) {
+                int id = getResources().getIdentifier(
+                        valor.substring("drawable:".length()),
+                        "drawable",
+                        getPackageName()
+                );
+                if (id != 0) {
+                    view.setImageResource(id);
+                    return;
+                }
+            }
+            if (valor != null && !valor.isEmpty()) {
+                view.setImageURI(Uri.parse(valor));
+            } else {
+                view.setImageResource(R.drawable.ic_inventory_24);
+            }
+        } catch (Exception e) {
+            view.setImageResource(R.drawable.ic_inventory_24);
+        }
     }
 }
