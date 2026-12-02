@@ -16,6 +16,8 @@ public class PedidoLocal {
     public String estado;
     public double total;
     public String itemsJson;
+    public String nombreCliente;
+    public String emailCliente;
 
     public PedidoLocal(
             @NonNull String id,
@@ -23,7 +25,9 @@ public class PedidoLocal {
             String fecha,
             String estado,
             double total,
-            String itemsJson
+            String itemsJson,
+            String nombreCliente,
+            String emailCliente
     ) {
         this.id = id;
         this.usuarioId = usuarioId;
@@ -31,5 +35,7 @@ public class PedidoLocal {
         this.estado = estado;
         this.total = total;
         this.itemsJson = itemsJson;
+        this.nombreCliente = nombreCliente;
+        this.emailCliente = emailCliente;
     }
 }

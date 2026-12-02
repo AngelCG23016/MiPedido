@@ -356,6 +356,18 @@ public class ProductoSyncWorker extends Worker {
                                         || !Objects.equals(
                                         local.getImagen(),
                                         remoto.getImagen()
+                                )
+                                        || !Objects.equals(
+                                        local.getDescripcion(),
+                                        remoto.getDescripcion()
+                                )
+                                        || !Objects.equals(
+                                        local.getTallas(),
+                                        remoto.getTallas()
+                                )
+                                        || !Objects.equals(
+                                        local.getColores(),
+                                        remoto.getColores()
                                 );
 
                         if (cambio) {

@@ -99,6 +99,8 @@ public class PedidoRepository {
 
         String clave = "pedido_usuario_" + usuarioId;
 
+        JsonObject solicitud = null;
+
         try {
 
             JsonArray detalles = new JsonArray();
@@ -164,8 +166,6 @@ public class PedidoRepository {
 
                 detalles.add(detalle);
             }
-
-            JsonObject solicitud;
 
             String anterior = pendientes.getString(
                     clave,
@@ -439,20 +439,39 @@ public class PedidoRepository {
                     null
             );
 
-        } catch (Exception e) {
+            } catch (java.io.IOException e) {
 
-            Log.e(
-                    "MiPedidoPedidos",
-                    "Error confirmando pedido",
-                    e
-            );
+                Log.e("MiPedidoPedidos", "Sin conexión al confirmar pedido", e);
 
-            return new Resultado(
-                    null,
-                    "No se pudo confirmar el pedido. "
-                            + "Reintenta con el mismo carrito."
-            );
-        }
+                if (solicitud != null) {
+                    guardarPedidoPendienteLocal(solicitud, usuarioId);
+                    PedidoCloudSync.solicitar(context);
+                    return new Resultado(
+                            solicitud.get("id").getAsString(),
+                            null
+                    );
+                }
+
+                return new Resultado(
+                        null,
+                        "No se pudo confirmar el pedido. "
+                                + "Reintenta con el mismo carrito."
+                );
+
+            } catch (Exception e) {
+
+                Log.e(
+                        "MiPedidoPedidos",
+                        "Error confirmando pedido",
+                        e
+                );
+
+                return new Resultado(
+                        null,
+                        "No se pudo confirmar el pedido. "
+                                + "Reintenta con el mismo carrito."
+                );
+            }
     }
 
     public Resultado cambiarEstado(
@@ -791,6 +810,97 @@ public class PedidoRepository {
         });
 
         return pedidos;
+    }
+
+    public List<PedidoLocal> obtenerPedidos() {
+        int usuarioId = prefs.getCurrentUserId();
+        boolean admin = prefs.isAdmin();
+        try {
+            return consultarPedidosApi();
+        } catch (Exception e) {
+            Log.w("MiPedidoPedidos", "Usando pedidos locales", e);
+            return admin ? db.pedidoDao().obtenerTodos()
+                    : db.pedidoDao().obtenerPorUsuario(usuarioId);
+        }
+    }
+
+    public boolean tienePedidoPendienteLocal() {
+        int usuarioId = prefs.getCurrentUserId();
+        if (usuarioId <= 0) return false;
+        return pendientes.getString("pedido_usuario_" + usuarioId, null) != null;
+    }
+
+    public int contarPendientesLocales() {
+        int total = 0;
+        for (String clave : pendientes.getAll().keySet()) {
+            if (clave.startsWith("pedido_usuario_")
+                    && pendientes.getString(clave, null) != null) {
+                total++;
+            }
+        }
+        return total;
+    }
+
+    private void guardarPedidoPendienteLocal(JsonObject solicitud, int usuarioId) {
+        JsonArray items = solicitud.getAsJsonArray("items");
+        JsonArray detalles = new JsonArray();
+        double total = 0;
+        for (com.google.gson.JsonElement elemento : items) {
+            JsonObject item = elemento.getAsJsonObject();
+            String idRemoto = item.get("idRemoto").getAsString();
+            Producto producto = db.productoDao().obtenerPorIdRemoto(idRemoto);
+            JsonObject detalle = new JsonObject();
+            detalle.addProperty("idRemoto", idRemoto);
+            detalle.addProperty("productoId", producto == null ? 0 : producto.getId());
+            detalle.addProperty("nombre", producto == null ? "Producto" : producto.getNombre());
+            detalle.addProperty("precio", producto == null ? 0 : producto.getPrecio());
+            detalle.addProperty("cantidad", item.get("cantidad").getAsInt());
+            detalle.addProperty("talla", item.has("talla") ? item.get("talla").getAsString() : "");
+            detalle.addProperty("color", item.has("color") ? item.get("color").getAsString() : "");
+            total += detalle.get("precio").getAsDouble() * detalle.get("cantidad").getAsInt();
+            detalles.add(detalle);
+        }
+        PedidoLocal pendiente = new PedidoLocal(
+                solicitud.get("id").getAsString(),
+                usuarioId,
+                java.text.DateFormat.getDateTimeInstance().format(new java.util.Date()),
+                "Pendiente (sin conexión)",
+                total,
+                detalles.toString(),
+                prefs.getUsuario(),
+                prefs.getEmail()
+        );
+        db.pedidoDao().guardarDesdeApi(pendiente);
+    }
+
+    public int enviarPendientes() {
+        int usuarioId = prefs.getCurrentUserId();
+        if (usuarioId <= 0) return 0;
+        String clave = "pedido_usuario_" + usuarioId;
+        String anterior = pendientes.getString(clave, null);
+        if (anterior == null) return 0;
+        String token = ApiSession.obtenerAutorizacion();
+        if (token == null) return 0;
+        try {
+            JsonObject solicitud = JsonParser.parseString(anterior).getAsJsonObject();
+            Response<JsonObject> respuesta = api.crearPedido(token, solicitud).execute();
+            if (respuesta.isSuccessful() && respuesta.body() != null && respuesta.body().has("pedido")) {
+                JsonObject datosPedido = respuesta.body().getAsJsonObject("pedido");
+                PedidoLocal pedido = PedidoApiMapper.convertir(db, datosPedido);
+                db.pedidoDao().guardarDesdeApi(pedido);
+                actualizarExistencias(token, datosPedido);
+                pendientes.edit().remove(clave).commit();
+                PedidoCloudSync.solicitar(context);
+                return 1;
+            }
+            if (respuesta.code() == 400 || respuesta.code() == 409) {
+                pendientes.edit().remove(clave).commit();
+                db.pedidoDao().eliminarPorId(solicitud.get("id").getAsString());
+            }
+        } catch (Exception e) {
+            Log.e("MiPedidoPedidos", "Error enviando pedido pendiente", e);
+        }
+        return 0;
     }
 
 

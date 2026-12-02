@@ -20,9 +20,13 @@ import com.app.mipedido.database.Producto;
 import com.app.mipedido.database.ProductoRepository;
 import com.app.mipedido.databinding.FragmentAgregarProductoBinding;
 
+import com.app.mipedido.utils.CategoriasManager;
 import com.app.mipedido.utils.ImagenesProducto;
+import com.google.android.material.chip.Chip;
 import android.content.Context;
 import android.util.Log;
+
+import java.util.List;
 
 public class AgregarProductoFragment extends Fragment {
 
@@ -45,6 +49,7 @@ public class AgregarProductoFragment extends Fragment {
         );
 
         configurarGaleria();
+        cargarCategorias();
 
         binding.btnGuardar.setOnClickListener(v -> guardar());
 
@@ -178,27 +183,28 @@ public class AgregarProductoFragment extends Fragment {
         return "Unisex";
     }
 
+    private void cargarCategorias() {
+        binding.chipGroupCategoria.removeAllViews();
+        List<String> categorias = new CategoriasManager(requireContext()).obtener();
+        for (String categoria : categorias) {
+            Chip chip = new Chip(requireContext());
+            chip.setId(View.generateViewId());
+            chip.setText(categoria);
+            chip.setCheckable(true);
+            chip.setClickable(true);
+            binding.chipGroupCategoria.addView(chip);
+        }
+    }
+
     private String obtenerCategoria() {
-
-        int id =
-                binding.chipGroupCategoria.getCheckedChipId();
-
-        if(id == R.id.chipCamisas)
-            return "Camisas";
-
-        if(id == R.id.chipPantalones)
-            return "Pantalones";
-
-        if(id == R.id.chipShorts)
-            return "Shorts";
-
-        if(id == R.id.chipZapatos)
-            return "Zapatos";
-
-        if(id == R.id.chipChalecos)
-            return "Chalecos";
-
-        return "";
+        int id = binding.chipGroupCategoria.getCheckedChipId();
+        if (id == View.NO_ID) {
+            return "";
+        }
+        View vista = binding.chipGroupCategoria.findViewById(id);
+        return vista instanceof Chip
+                ? ((Chip) vista).getText().toString()
+                : "";
     }
 
     private void guardar() {
@@ -212,6 +218,15 @@ public class AgregarProductoFragment extends Fragment {
 
             producto.setSku(
                     binding.etSku.getText().toString());
+
+            producto.setDescripcion(
+                    binding.etDescripcion.getText().toString());
+
+            producto.setTallas(
+                    binding.etTallas.getText().toString());
+
+            producto.setColores(
+                    binding.etColores.getText().toString());
 
             producto.setCategoria(
                     obtenerCategoria());
@@ -264,12 +279,16 @@ public class AgregarProductoFragment extends Fragment {
     }
 
     private void limpiar() {
+        binding.chipGroupCategoria.clearCheck();
         binding.chipGroupGenero.check(R.id.chipGeneroUnisex);
 
         binding.chipGroupGenero.check(R.id.chipGeneroUnisex);
 
         binding.etNombre.setText("");
         binding.etSku.setText("");
+        binding.etDescripcion.setText("");
+        binding.etTallas.setText("");
+        binding.etColores.setText("");
         binding.etPrecio.setText("");
         binding.etStock.setText("");
         binding.etMinimo.setText("");

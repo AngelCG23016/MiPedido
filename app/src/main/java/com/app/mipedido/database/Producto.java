@@ -20,6 +20,9 @@ public class Producto {
     private int stock;
     private int stockMinimo;
     private String imagen;
+    private String descripcion;
+    private String tallas;
+    private String colores;
 
     public Producto() {
     }
@@ -124,6 +127,30 @@ public class Producto {
 
     public void setImagen(String imagen) {
         this.imagen = imagen;
+    }
+
+    public String getDescripcion() {
+        return descripcion == null ? "" : descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
+
+    public String getTallas() {
+        return tallas == null || tallas.trim().isEmpty() ? "S,M,L,XL" : tallas;
+    }
+
+    public void setTallas(String tallas) {
+        this.tallas = tallas;
+    }
+
+    public String getColores() {
+        return colores == null || colores.trim().isEmpty() ? "Negro,Blanco,Azul" : colores;
+    }
+
+    public void setColores(String colores) {
+        this.colores = colores;
     }
 
     public String getEstado() {

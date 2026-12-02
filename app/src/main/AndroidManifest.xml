@@ -59,6 +59,10 @@
             android:name=".activities.EditarProductoActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".activities.CategoriasActivity"
+            android:exported="false" />
+
         <!-- Pantalla de ubicación -->
         <activity
             android:name=".activities.MapaActivity"

@@ -105,10 +105,8 @@ public class MisPedidosFragment extends Fragment {
 
                 PedidoRepository repository =
                         new PedidoRepository(contexto);
-
-                List<PedidoLocal> pedidos =
-                        repository.consultarPedidosApi();
-
+                repository.enviarPendientes();
+                List<PedidoLocal> pedidos = repository.obtenerPedidos();
                 List<PedidoLocal> propios =
                         new ArrayList<>(pedidos);
 
@@ -325,39 +323,33 @@ public class MisPedidosFragment extends Fragment {
 
             h.fecha.setText(pedido.fecha);
 
+            StringBuilder detalle = new StringBuilder();
             int cantidad = 0;
-
             try {
-
                 JSONArray items = new JSONArray(
-                        pedido.itemsJson == null
-                                ? "[]"
-                                : pedido.itemsJson
+                        pedido.itemsJson == null ? "[]" : pedido.itemsJson
                 );
-
                 for (int i = 0; i < items.length(); i++) {
-
-                    JSONObject item =
-                            items.getJSONObject(i);
-
+                    JSONObject item = items.getJSONObject(i);
                     cantidad += item.optInt("cantidad");
+                    String nombre = item.optString("nombre", "Producto");
+                    String talla = item.optString("talla", "");
+                    String color = item.optString("color", "");
+                    int cant = item.optInt("cantidad", 0);
+                    detalle.append("• ").append(nombre);
+                    if (!talla.isEmpty()) detalle.append(" T:").append(talla);
+                    if (!color.isEmpty()) detalle.append(" C:").append(color);
+                    detalle.append(" x").append(cant);
+                    if (i < items.length() - 1) detalle.append("\n");
                 }
-
             } catch (Exception e) {
-
-                android.util.Log.e(
-                        "MiPedidoPedidos",
-                        "Error leyendo productos",
-                        e
-                );
+                android.util.Log.e("MiPedidoPedidos", "Error leyendo productos", e);
             }
-
-            h.detalle.setText(
-                    cantidad +
-                            (cantidad == 1
-                                    ? " producto"
-                                    : " productos")
-            );
+            if (cantidad == 0) {
+                h.detalle.setText("Sin detalle disponible");
+            } else {
+                h.detalle.setText(detalle.toString());
+            }
 
             h.total.setText(
                     String.format(

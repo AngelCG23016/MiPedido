@@ -176,72 +176,8 @@
             android:layout_height="wrap_content"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            app:singleSelection="true">
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipTodos"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="Todo"
-                android:textColor="@color/chip_text_selector"
-                app:chipBackgroundColor="@color/chip_selector"
-                app:chipStrokeColor="#D6D6D6"
-                app:chipStrokeWidth="1dp" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipCamisas"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checkable="true"
-                android:text="Camisas"
-                android:textColor="@color/chip_text_selector"
-                app:chipBackgroundColor="@color/chip_selector"
-                app:chipStrokeColor="#D6D6D6"
-                app:chipStrokeWidth="1dp" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipPantalones"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Pantalones"
-                android:textColor="@color/chip_text_selector"
-                app:chipBackgroundColor="@color/chip_selector"
-                app:chipStrokeColor="#D6D6D6"
-                app:chipStrokeWidth="1dp" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipShorts"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Shorts"
-                android:textColor="@color/chip_text_selector"
-                app:chipBackgroundColor="@color/chip_selector"
-                app:chipStrokeColor="#D6D6D6"
-                app:chipStrokeWidth="1dp" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipZapatos"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Zapatos"
-                android:textColor="@color/chip_text_selector"
-                app:chipBackgroundColor="@color/chip_selector"
-                app:chipStrokeColor="#D6D6D6"
-                app:chipStrokeWidth="1dp" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipChalecos"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checkable="true"
-                android:text="Chalecos"
-                android:textColor="@color/chip_text_selector"
-                app:chipBackgroundColor="@color/chip_selector"
-                app:chipStrokeColor="#D6D6D6"
-                app:chipStrokeWidth="1dp" />
-
-        </com.google.android.material.chip.ChipGroup>
+            app:selectionRequired="false"
+            app:singleSelection="true" />
     </HorizontalScrollView>
 
     <LinearLayout

@@ -75,7 +75,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="126 resultados"
+                    android:text="Ajusta los filtros"
                     android:textColor="#9E9E9E"
                     android:textSize="12sp" />
 
@@ -298,32 +298,15 @@
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
-            <FrameLayout
+            <com.google.android.material.slider.RangeSlider
+                android:id="@+id/sliderPrecio"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginTop="14dp">
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="2dp"
-                    android:layout_gravity="center_vertical"
-                    android:background="#D6D6D6" />
-
-                <View
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_gravity="start|center_vertical"
-                    android:layout_marginStart="18dp"
-                    android:background="@drawable/bg_circle_primary" />
-
-                <View
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_gravity="end|center_vertical"
-                    android:layout_marginEnd="18dp"
-                    android:background="@drawable/bg_circle_primary" />
-
-            </FrameLayout>
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:valueFrom="0"
+                android:valueTo="500"
+                android:stepSize="5"
+                app:values="@array/precio_rango_inicial" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -331,17 +314,19 @@
                 android:orientation="horizontal">
 
                 <TextView
+                    android:id="@+id/tvPrecioMin"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="$20"
+                    android:text="$0"
                     android:textColor="#9E9E9E"
                     android:textSize="12sp" />
 
                 <TextView
+                    android:id="@+id/tvPrecioMax"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="$180"
+                    android:text="$500"
                     android:textColor="#9E9E9E"
                     android:textSize="12sp" />
 
@@ -374,13 +359,6 @@
                     android:textColor="?attr/colorOnSurface"
                     android:textSize="14sp" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="112"
-                    android:textColor="#9E9E9E"
-                    android:textSize="12sp" />
-
             </LinearLayout>
 
             <LinearLayout
@@ -398,13 +376,6 @@
                     android:text="Pocas unidades"
                     android:textColor="?attr/colorOnSurface"
                     android:textSize="14sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="14"
-                    android:textColor="#9E9E9E"
-                    android:textSize="12sp" />
 
             </LinearLayout>
 
@@ -455,7 +426,7 @@
                 android:layout_height="46dp"
                 android:layout_weight="2"
                 android:backgroundTint="#232323"
-                android:text="Ver 126 resultados"
+                android:text="Ver resultados"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 app:cornerRadius="10dp" />

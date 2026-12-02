@@ -43,6 +43,9 @@ public interface ProductoDAO {
     @Query("SELECT * FROM productos WHERE idRemoto = :idRemoto LIMIT 1")
     Producto obtenerPorIdRemoto(String idRemoto);
 
+    @Query("SELECT * FROM productos WHERE categoria = :categoria")
+    List<Producto> obtenerPorCategoria(String categoria);
+
     @Query("UPDATE productos SET stock = stock - :cantidad " +
             "WHERE id = :productoId AND stock >= :cantidad AND :cantidad > 0")
     int descontarStock(int productoId, int cantidad);

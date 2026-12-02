@@ -194,7 +194,7 @@ public class CarritoFragment extends Fragment {
 
                 Toast.makeText(
                         requireContext(),
-                        "Pedido confirmado correctamente",
+                        "Pedido guardado. Se enviará cuando haya conexión si es necesario.",
                         Toast.LENGTH_LONG
                 ).show();
 

@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.Toast;
 
@@ -16,8 +17,13 @@ import com.app.mipedido.database.Producto;
 import com.app.mipedido.database.ProductoRepository;
 import com.app.mipedido.databinding.ActivityEditarProductoBinding;
 
+import com.app.mipedido.utils.CategoriasManager;
 import com.app.mipedido.utils.ImagenesProducto;
+import com.google.android.material.chip.Chip;
 import android.util.Log;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class EditarProductoActivity extends AppCompatActivity {
 
@@ -51,6 +57,8 @@ public class EditarProductoActivity extends AppCompatActivity {
 
         producto = repository.obtenerPorId(id);
 
+        cargarCategorias();
+
         if(producto != null){
             cargarDatos();
         }
@@ -74,28 +82,53 @@ public class EditarProductoActivity extends AppCompatActivity {
         return "Unisex";
     }
 
+    private void cargarCategorias() {
+        binding.chipGroupCategoria.removeAllViews();
+
+        List<String> categorias = new ArrayList<>(
+                new CategoriasManager(this).obtener()
+        );
+
+        String actual = producto == null ? "" : producto.getCategoria();
+        if (actual != null
+                && !actual.isEmpty()
+                && !categorias.contains(actual)) {
+            categorias.add(actual);
+        }
+
+        for (String categoria : categorias) {
+            Chip chip = new Chip(this);
+            chip.setId(View.generateViewId());
+            chip.setText(categoria);
+            chip.setCheckable(true);
+            chip.setClickable(true);
+            binding.chipGroupCategoria.addView(chip);
+        }
+    }
+
+    private void seleccionarCategoria(String nombre) {
+        if (nombre == null || nombre.isEmpty()) {
+            return;
+        }
+        for (int i = 0; i < binding.chipGroupCategoria.getChildCount(); i++) {
+            View vista = binding.chipGroupCategoria.getChildAt(i);
+            if (vista instanceof Chip
+                    && nombre.equals(((Chip) vista).getText().toString())) {
+                ((Chip) vista).setChecked(true);
+                return;
+            }
+        }
+    }
+
     private String obtenerCategoria() {
-
-        int id =
-                binding.chipGroupCategoria
-                        .getCheckedChipId();
-
-        if (id == R.id.chipCamisas)
-            return "Camisas";
-
-        if (id == R.id.chipPantalones)
-            return "Pantalones";
-
-        if (id == R.id.chipShorts)
-            return "Shorts";
-
-        if (id == R.id.chipZapatos)
-            return "Zapatos";
-
-        if (id == R.id.chipChalecos)
-            return "Chalecos";
-
-        return "";
+        int id = binding.chipGroupCategoria.getCheckedChipId();
+        if (id == View.NO_ID) {
+            return "";
+        }
+        View vista = binding.chipGroupCategoria.findViewById(id);
+        return vista instanceof Chip
+                ? ((Chip) vista).getText().toString()
+                : "";
     }
 
     private void cargarDatos() {
@@ -106,6 +139,18 @@ public class EditarProductoActivity extends AppCompatActivity {
 
         binding.etSku.setText(
                 producto.getSku()
+        );
+
+        binding.etDescripcion.setText(
+                producto.getDescripcion()
+        );
+
+        binding.etTallas.setText(
+                producto.getTallas()
+        );
+
+        binding.etColores.setText(
+                producto.getColores()
         );
 
         binding.etPrecio.setText(
@@ -135,28 +180,7 @@ public class EditarProductoActivity extends AppCompatActivity {
         binding.chipGroupGenero.check("Hombre".equals(producto.getGenero())
                 ? R.id.chipGeneroHombre : "Mujer".equals(producto.getGenero())
                 ? R.id.chipGeneroMujer : R.id.chipGeneroUnisex);
-        switch (producto.getCategoria()) {
-
-            case "Camisas":
-                binding.chipCamisas.setChecked(true);
-                break;
-
-            case "Pantalones":
-                binding.chipPantalones.setChecked(true);
-                break;
-
-            case "Shorts":
-                binding.chipShorts.setChecked(true);
-                break;
-
-            case "Zapatos":
-                binding.chipZapatos.setChecked(true);
-                break;
-
-            case "Chalecos":
-                binding.chipChalecos.setChecked(true);
-                break;
-        }
+        seleccionarCategoria(producto.getCategoria());
     }
 
 
@@ -276,6 +300,24 @@ public class EditarProductoActivity extends AppCompatActivity {
 
             producto.setSku(
                     binding.etSku
+                            .getText()
+                            .toString()
+            );
+
+            producto.setDescripcion(
+                    binding.etDescripcion
+                            .getText()
+                            .toString()
+            );
+
+            producto.setTallas(
+                    binding.etTallas
+                            .getText()
+                            .toString()
+            );
+
+            producto.setColores(
+                    binding.etColores
                             .getText()
                             .toString()
             );

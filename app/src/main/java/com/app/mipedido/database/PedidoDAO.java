@@ -22,6 +22,9 @@ public interface PedidoDAO {
     @Query("SELECT * FROM pedidos ORDER BY fecha DESC")
     List<PedidoLocal> obtenerTodos();
 
+    @Query("DELETE FROM pedidos WHERE id = :id")
+    void eliminarPorId(String id);
+
     @Query("SELECT * FROM pedidos WHERE id = :id LIMIT 1")
     PedidoLocal obtenerPorId(String id);
 

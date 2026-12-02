@@ -165,10 +165,35 @@ public class ProductoRepository {
             json.put("stock", p.getStock());
             json.put("stockMinimo", p.getStockMinimo());
             json.put("imagenLocal", p.getImagen() == null ? "" : p.getImagen());
+            json.put("descripcion", p.getDescripcion());
+            json.put("tallas", p.getTallas());
+            json.put("colores", p.getColores());
         } catch (JSONException e) {
             throw new IllegalStateException(e);
         }
         return json.toString();
+    }
+
+    public int renombrarCategoria(String anterior, String nuevo) {
+        List<Producto> afectados = dao.obtenerPorCategoria(anterior);
+        if (afectados.isEmpty()) {
+            return 0;
+        }
+        db.runInTransaction(() -> {
+            for (Producto producto : afectados) {
+                producto.setCategoria(nuevo);
+                dao.actualizar(producto);
+                db.operacionSyncDao().agregar(
+                        new OperacionSync(
+                                producto.getId(),
+                                "GUARDAR",
+                                serializar(producto)
+                        )
+                );
+            }
+        });
+        solicitarSincronizacion(context);
+        return afectados.size();
     }
 
     public Producto obtenerPorId(int id) {

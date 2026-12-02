@@ -52,9 +52,10 @@ public class PedidoSyncWorker extends Worker {
             PedidoRepository repository =
                     new PedidoRepository(getApplicationContext());
 
+            int enviados = repository.enviarPendientes();
             int cantidad = repository.consultarPedidosApi().size();
 
-            Log.d(TAG, "Pedidos sincronizados: " + cantidad);
+            Log.d(TAG, "Pedidos sincronizados: " + cantidad + ", enviados: " + enviados);
 
             return Result.success();
 

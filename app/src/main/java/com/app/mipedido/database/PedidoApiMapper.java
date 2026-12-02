@@ -39,13 +39,40 @@ public final class PedidoApiMapper {
             detalles.add(item);
         }
 
+        String nombreCliente = "";
+        String emailCliente = "";
+        if (pedido.has("usuario") && !pedido.get("usuario").isJsonNull()) {
+            JsonObject usuario = pedido.getAsJsonObject("usuario");
+            if (usuario.has("nombre") && !usuario.get("nombre").isJsonNull()) {
+                nombreCliente = usuario.get("nombre").getAsString();
+            } else if (usuario.has("usuario") && !usuario.get("usuario").isJsonNull()) {
+                nombreCliente = usuario.get("usuario").getAsString();
+            }
+            if (usuario.has("correo") && !usuario.get("correo").isJsonNull()) {
+                emailCliente = usuario.get("correo").getAsString();
+            } else if (usuario.has("email") && !usuario.get("email").isJsonNull()) {
+                emailCliente = usuario.get("email").getAsString();
+            }
+        }
+        if (nombreCliente.isEmpty() && pedido.has("nombreCliente")
+                && !pedido.get("nombreCliente").isJsonNull()) {
+            nombreCliente = pedido.get("nombreCliente").getAsString();
+        }
+        if (emailCliente.isEmpty() && pedido.has("correoCliente")
+                && !pedido.get("correoCliente").isJsonNull()) {
+            emailCliente = pedido.get("correoCliente").getAsString();
+        }
+
         return new PedidoLocal(
                 pedido.get("id").getAsString(),
-                pedido.get("usuarioId").getAsInt(),
+                pedido.has("usuarioId") && !pedido.get("usuarioId").isJsonNull()
+                        ? pedido.get("usuarioId").getAsInt() : 0,
                 pedido.get("fecha").getAsString(),
                 pedido.get("estado").getAsString(),
                 pedido.get("total").getAsDouble(),
-                detalles.toString()
+                detalles.toString(),
+                nombreCliente,
+                emailCliente
         );
     }
 }

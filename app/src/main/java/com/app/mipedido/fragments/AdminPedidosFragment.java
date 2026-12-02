@@ -113,9 +113,8 @@ public class AdminPedidosFragment extends Fragment {
 
                 PedidoRepository repository =
                         new PedidoRepository(contexto);
-
-                List<PedidoLocal> pedidos =
-                        repository.consultarPedidosApi();
+                repository.enviarPendientes();
+                List<PedidoLocal> pedidos = repository.obtenerPedidos();
 
                 new Handler(Looper.getMainLooper()).post(() -> {
 
@@ -366,12 +365,19 @@ public class AdminPedidosFragment extends Fragment {
         ) {
             PedidoLocal pedido = data.get(position);
 
-            Usuario cliente = db.usuarioDao()
-                    .porId(pedido.usuarioId);
-
-            String nombreCliente = cliente == null
-                    ? "Usuario #" + pedido.usuarioId
-                    : cliente.usuario;
+            String nombreCliente = pedido.nombreCliente != null
+                    && !pedido.nombreCliente.trim().isEmpty()
+                    ? pedido.nombreCliente
+                    : null;
+            if (nombreCliente == null) {
+                Usuario cliente = db.usuarioDao().porId(pedido.usuarioId);
+                nombreCliente = cliente == null
+                        ? "Usuario"
+                        : cliente.usuario;
+            }
+            if (pedido.emailCliente != null && !pedido.emailCliente.trim().isEmpty()) {
+                nombreCliente = nombreCliente + " (" + pedido.emailCliente + ")";
+            }
 
             h.id.setText("Pedido #" + pedido.id);
             h.fecha.setText(pedido.fecha);
@@ -384,32 +390,31 @@ public class AdminPedidosFragment extends Fragment {
                     )
             );
 
+            StringBuilder detalle = new StringBuilder();
+            detalle.append("Cliente: ").append(nombreCliente);
             int cantidad = 0;
-
             try {
                 JSONArray items = new JSONArray(
-                        pedido.itemsJson == null
-                                ? "[]"
-                                : pedido.itemsJson
+                        pedido.itemsJson == null ? "[]" : pedido.itemsJson
                 );
-
                 for (int i = 0; i < items.length(); i++) {
                     JSONObject item = items.getJSONObject(i);
                     cantidad += item.optInt("cantidad");
+                    String nombre = item.optString("nombre", "Producto");
+                    String talla = item.optString("talla", "");
+                    String color = item.optString("color", "");
+                    double precio = item.optDouble("precio", 0);
+                    int cant = item.optInt("cantidad", 0);
+                    detalle.append("\n- ").append(nombre);
+                    if (!talla.isEmpty()) detalle.append(" T:").append(talla);
+                    if (!color.isEmpty()) detalle.append(" C:").append(color);
+                    detalle.append(" x").append(cant)
+                            .append(" ($").append(String.format(Locale.getDefault(), "%.2f", precio)).append(")");
                 }
-
             } catch (Exception e) {
-                android.util.Log.e(
-                        "MiPedido",
-                        "No se pudo leer el detalle del pedido",
-                        e
-                );
+                android.util.Log.e("MiPedido", "No se pudo leer el detalle del pedido", e);
             }
-
-            h.detalle.setText(
-                    "Cliente: " + nombreCliente +
-                            "\nProductos: " + cantidad
-            );
+            h.detalle.setText(detalle.toString());
 
             h.total.setText(
                     String.format(

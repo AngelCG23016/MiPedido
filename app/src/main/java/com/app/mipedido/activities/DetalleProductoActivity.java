@@ -104,6 +104,13 @@ public class DetalleProductoActivity extends AppCompatActivity {
         binding.tvPrecio.setText(String.format(java.util.Locale.getDefault(), "$%.2f", producto.getPrecio()));
         binding.tvStock.setText(producto.getStock() + " unidades");
         binding.tvEstado.setText(producto.getEstado());
+        binding.tvDescripcion.setText(
+                producto.getDescripcion() == null || producto.getDescripcion().trim().isEmpty()
+                        ? "Sin descripción"
+                        : producto.getDescripcion()
+        );
+        cargarChips(binding.chipTallas, producto.getTallas());
+        cargarChips(binding.chipColores, producto.getColores());
 
         binding.tvCantidadDetalle.setText(
                 String.valueOf(cantidad)
@@ -265,6 +272,20 @@ public class DetalleProductoActivity extends AppCompatActivity {
                         null
                 )
                 .show();
+    }
+
+    private void cargarChips(com.google.android.material.chip.ChipGroup group, String csv) {
+        group.removeAllViews();
+        String[] valores = csv == null ? new String[0] : csv.split(",");
+        for (String valor : valores) {
+            String texto = valor.trim();
+            if (texto.isEmpty()) continue;
+            Chip chip = new Chip(this);
+            chip.setText(texto);
+            chip.setCheckable(true);
+            chip.setClickable(true);
+            group.addView(chip);
+        }
     }
 
     private void cargarImagen(ImageView view, String valor) {

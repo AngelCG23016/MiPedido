@@ -42,6 +42,31 @@ public class InicioFragment extends Fragment {
         String usuario = prefManager.getUsuario();
         tvBienvenida.setText(usuario.isEmpty() ? "Hola," : "Hola, " + usuario);
 
+        if (prefManager.isAdmin()) {
+            view.findViewById(R.id.panelAdmin).setVisibility(View.VISIBLE);
+
+            TextView tvPendientes = view.findViewById(R.id.tvAdminPendientes);
+            tvPendientes.setText(String.valueOf(
+                    new com.app.mipedido.database.PedidoRepository(requireContext())
+                            .contarPendientesLocales()
+            ));
+
+            view.findViewById(R.id.btnAdminInventario).setOnClickListener(v -> {
+                BottomNavigationView bottom =
+                        requireActivity().findViewById(R.id.bottom_navigation);
+                if (bottom != null) {
+                    bottom.setSelectedItemId(R.id.nav_products);
+                }
+            });
+
+            view.findViewById(R.id.btnAdminCategorias).setOnClickListener(v ->
+                    startActivity(new Intent(
+                            requireContext(),
+                            com.app.mipedido.activities.CategoriasActivity.class
+                    ))
+            );
+        }
+
         View.OnClickListener irAlMapa = v -> {
             Intent intent = new Intent(requireContext(), MapaActivity.class);
             startActivity(intent);
@@ -98,6 +123,21 @@ public class InicioFragment extends Fragment {
         int cantidad = productos == null ? 0 : productos.size();
         ((TextView) view.findViewById(R.id.tvCountProductos))
                 .setText(cantidad + (cantidad == 1 ? " producto" : " productos"));
+
+        ((TextView) view.findViewById(R.id.tvAdminProductos))
+                .setText(String.valueOf(cantidad));
+
+        int bajoStock = 0;
+        if (productos != null) {
+            for (Producto producto : productos) {
+                if (producto.getStock() > 0
+                        && producto.getStock() <= producto.getStockMinimo()) {
+                    bajoStock++;
+                }
+            }
+        }
+        ((TextView) view.findViewById(R.id.tvAdminBajoStock))
+                .setText(String.valueOf(bajoStock));
 
         aplicarProducto(
                 view,
