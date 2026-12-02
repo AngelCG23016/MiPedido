@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Layout del fragmento de perfil que muestra informacion del usuario y boton de logout -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -7,189 +6,239 @@
     android:background="?android:attr/colorBackground"
     android:fillViewport="true">
 
-   
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="24dp">
 
-       
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center"
             android:layout_marginTop="32dp"
-            android:layout_marginBottom="32dp">
+            android:layout_marginBottom="32dp"
+            android:gravity="center"
+            android:orientation="vertical">
 
-           
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/ivPerfilAvatar"
                 android:layout_width="120dp"
                 android:layout_height="120dp"
-                android:src="@drawable/ic_person_24"
+                android:background="#5e5e5e"
                 android:scaleType="centerCrop"
-                android:background="?attr/colorPrimaryContainer"
+                android:src="@drawable/ic_person_24"
                 app:shapeAppearanceOverlay="@style/CircularImageView" />
 
-           
             <TextView
                 android:id="@+id/tvPerfilNombre"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
                 android:text="Usuario"
-                android:textSize="24sp"
-                android:textStyle="bold"
                 android:textColor="?attr/colorOnBackground"
-                android:layout_marginTop="16dp" />
+                android:textSize="24sp"
+                android:textStyle="bold" />
 
-           
             <TextView
                 android:id="@+id/tvPerfilEmail"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:text="email@ejemplo.com"
-                android:textSize="14sp"
                 android:textColor="?attr/colorOutline"
-                android:layout_marginTop="4dp" />
+                android:textSize="14sp" />
         </LinearLayout>
 
-       
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Informacion de Cuenta"
-            android:textSize="16sp"
-            android:textStyle="bold"
+            android:layout_marginBottom="12dp"
+            android:gravity="start"
+            android:text="Información de la cuenta"
             android:textColor="?attr/colorOnSurface"
-            android:layout_marginBottom="16dp" />
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
-       
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:cardCornerRadius="16dp"
-            app:cardElevation="2dp"
-            app:cardUseCompatPadding="true"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp"
+            app:cardUseCompatPadding="false"
+            app:strokeColor="?attr/colorOutline"
+            app:strokeWidth="1dp">
 
-           
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:padding="20dp">
 
-               
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:paddingVertical="12dp">
 
-                   
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/ic_person_24"
+                        android:layout_gravity="center_vertical"
                         android:contentDescription="Usuario"
-                        android:layout_gravity="center_vertical" />
+                        android:src="@drawable/ic_person_24" />
 
-                   
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
                         android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="16dp">
+                        android:orientation="vertical">
 
-                       
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Nombre de usuario"
-                            android:textSize="12sp"
-                            android:textColor="?attr/colorOutline" />
+                            android:textColor="?attr/colorOutline"
+                            android:textSize="12sp" />
 
-                       
                         <TextView
                             android:id="@+id/tvPerfilUsuario"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
                             android:text="admin"
-                            android:textSize="16sp"
                             android:textColor="?attr/colorOnSurface"
-                            android:layout_marginTop="2dp" />
+                            android:textSize="16sp" />
                     </LinearLayout>
                 </LinearLayout>
 
-               
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="?attr/colorOutline"
-                    android:alpha="0.3" />
+                    android:alpha="0.3"
+                    android:background="?attr/colorOutline" />
 
-               
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:paddingVertical="12dp">
 
-                   
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@android:drawable/ic_dialog_email"
+                        android:layout_gravity="center_vertical"
                         android:contentDescription="Email"
-                        android:layout_gravity="center_vertical" />
+                        android:src="@android:drawable/ic_dialog_email" />
 
-                   
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
                         android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="16dp">
+                        android:orientation="vertical">
 
-                       
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Correo electronico"
-                            android:textSize="12sp"
-                            android:textColor="?attr/colorOutline" />
+                            android:textColor="?attr/colorOutline"
+                            android:textSize="12sp" />
 
-                       
                         <TextView
                             android:id="@+id/tvPerfilCorreo"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
                             android:text="admin@mail.com"
-                            android:textSize="16sp"
                             android:textColor="?attr/colorOnSurface"
-                            android:layout_marginTop="2dp" />
+                            android:textSize="16sp" />
                     </LinearLayout>
                 </LinearLayout>
-
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-       
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnEditarPerfil"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp"
+            android:text="Editar perfil"
+            android:textSize="16sp"
+            app:cornerRadius="12dp" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            app:cardBackgroundColor="?attr/colorSurface"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeColor="?attr/colorOutline"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="60dp"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="8dp">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_modo_oscuro_cloud"
+                    android:tint="?attr/colorOnSurface" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:text="Modo oscuro"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="16sp" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchTemaPerfil"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Modo oscuro"
+                    android:minHeight="48dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnEliminarCuenta"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="0dp"
+            android:backgroundTint="#DC2626"
+            android:text="Eliminar cuenta"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            app:cornerRadius="12dp"
+            app:iconGravity="textStart"
+            app:iconPadding="8dp" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnLogout"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:text="Cerrar Sesion"
-            android:textSize="16sp"
-            android:layout_marginTop="32dp"
+            android:layout_marginTop="8dp"
             android:layout_marginBottom="16dp"
+            android:text="Cerrar sesión"
+            android:textSize="16sp"
             app:cornerRadius="12dp"
             app:icon="@drawable/ic_logout_24"
             app:iconGravity="textStart"
             app:iconPadding="8dp" />
-
     </LinearLayout>
 </ScrollView>

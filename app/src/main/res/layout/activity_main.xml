@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Layout principal de la pantalla de login con campos de usuario y contrasena -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -9,7 +8,7 @@
     android:background="?attr/colorSurface"
     tools:context=".activities.MainActivity">
 
-    <!-- Barra de herramientas con titulo de login -->
+    <!-- Barra de herramientas-->
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="0dp"
@@ -24,7 +23,6 @@
         app:titleCentered="true"
         app:titleTextColor="?attr/colorOnSurface" />
 
-    <!-- Vista desplazable para acomodar contenido en pantallas pequenas -->
     <androidx.core.widget.NestedScrollView
         android:id="@+id/main_container"
         android:layout_width="0dp"
@@ -35,7 +33,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/toolbar">
 
-        <!-- Layout vertical para centrar el contenido -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -43,7 +40,6 @@
             android:orientation="vertical"
             android:padding="24dp">
 
-            <!-- Tarjeta de material para el formulario de login -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -53,14 +49,12 @@
                 app:strokeColor="?attr/colorOutline"
                 app:strokeWidth="1dp">
 
-                <!-- Layout vertical para el contenido de la tarjeta -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="24dp">
 
-                    <!-- Titulo de bienvenida -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -69,7 +63,6 @@
                         android:textSize="26sp"
                         android:textStyle="bold" />
 
-                    <!-- Subtitulo descriptivo -->
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -78,14 +71,12 @@
                         android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="14sp" />
 
-                    <!-- Campo de entrada para usuario o email -->
                     <com.google.android.material.textfield.TextInputLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="24dp"
-                        android:hint="@string/login_usuario_hint">
+                        android:hint="Correo electrónico">
 
-                        <!-- Campo de texto para usuario -->
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etUser"
                             android:layout_width="match_parent"
@@ -93,14 +84,12 @@
                             android:inputType="textEmailAddress" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- Campo de entrada para contrasena -->
                     <com.google.android.material.textfield.TextInputLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
                         android:hint="@string/login_password_hint">
 
-                        <!-- Campo de texto para contrasena -->
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etPass"
                             android:layout_width="match_parent"
@@ -108,7 +97,6 @@
                             android:inputType="textPassword" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- Boton para iniciar sesion -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnLogin"
                         android:layout_width="match_parent"
@@ -116,7 +104,6 @@
                         android:layout_marginTop="24dp"
                         android:text="@string/login_button" />
 
-                    <!-- Enlace para ir a registro -->
                     <TextView
                         android:id="@+id/tvRegister"
                         android:layout_width="wrap_content"

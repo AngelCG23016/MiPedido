@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "597233572928",
+    "project_id": "mipedido-e8734",
+    "storage_bucket": "mipedido-e8734.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:597233572928:android:07a356d859f61117bb13a5",
+        "android_client_info": {
+          "package_name": "com.app.mipedido"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC6OUpWfDpjDxM4TYnoiPmVhhig-VBIYd0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
