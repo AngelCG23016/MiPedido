@@ -187,6 +187,10 @@ public class MisPedidosFragment extends Fragment {
                 .setPositiveButton("Sí, cancelar", (d, w) -> {
                     if (cancelando || !token.equals(ApiSession.obtenerAutorizacion())) return;
                     cancelando = true;
+                    if (rv != null && rv.getAdapter() != null) {
+
+                        rv.getAdapter().notifyDataSetChanged();
+                    }
                     final Context contexto = requireContext().getApplicationContext();
                     final View vista = getView();
                     new Thread(() -> {
@@ -235,6 +239,7 @@ public class MisPedidosFragment extends Fragment {
             return new VH(v);
         }
 
+
         @Override
         public void onBindViewHolder(
                 @NonNull VH h,
@@ -243,23 +248,75 @@ public class MisPedidosFragment extends Fragment {
 
             PedidoLocal pedido = data.get(pos);
 
-            h.id.setText(
-                    "Pedido #" + pedido.id
-            );
-
-            h.estado.setText(pedido.estado);
-            h.estado.setTextColor(android.graphics.Color.parseColor(
-                    "Cancelado".equals(pedido.estado) ? "#D32F2F" : "#2E7D32"));
-            h.cancelar.setVisibility("Pendiente".equals(pedido.estado) ? View.VISIBLE : View.GONE);
-            h.cancelar.setOnClickListener(v -> confirmarCancelacion(pedido));
+            h.id.setText("Pedido #" + pedido.id);
 
             h.fecha.setText(pedido.fecha);
 
-            int cantidad = 0;
+            h.estado.setText(pedido.estado);
+
+            String colorEstado;
+
+            switch (pedido.estado == null ? "" : pedido.estado) {
+
+                case "Cancelado":
+                    colorEstado = "#D32F2F";
+                    break;
+
+                case "Pendiente":
+                    colorEstado = "#E65100";
+                    break;
+
+                case "En preparacion":
+                case "En preparación":
+                    colorEstado = "#1565C0";
+                    break;
+
+                case "Enviado":
+                    colorEstado = "#6A1B9A";
+                    break;
+
+                case "Entregado":
+                    colorEstado = "#2E7D32";
+                    break;
+
+                default:
+                    colorEstado = "#757575";
+                    break;
+            }
+
+            h.estado.setTextColor(
+                    android.graphics.Color.parseColor(
+                            colorEstado
+                    )
+            );
+
+            boolean pendiente =
+                    "Pendiente".equals(pedido.estado);
+
+            h.cancelar.setVisibility(
+                    pendiente ? View.VISIBLE : View.GONE
+            );
+
+            h.cancelar.setEnabled(
+                    pendiente && !cancelando
+            );
+
+            h.cancelar.setOnClickListener(
+                    pendiente
+                            ? v -> confirmarCancelacion(pedido)
+                            : null
+            );
+
+            StringBuilder detalle = new StringBuilder();
+
+            StringBuilder productos = new StringBuilder();
+
+            int cantidadTotal = 0;
 
             try {
 
                 JSONArray items = new JSONArray(
+
                         pedido.itemsJson == null
                                 ? "[]"
                                 : pedido.itemsJson
@@ -267,36 +324,121 @@ public class MisPedidosFragment extends Fragment {
 
                 for (int i = 0; i < items.length(); i++) {
 
-                    JSONObject item =
-                            items.getJSONObject(i);
+                    JSONObject item = items.getJSONObject(i);
 
-                    cantidad += item.optInt("cantidad");
+                    String nombre = item.isNull("nombre")
+                            ? "Producto"
+                            : item.optString("nombre", "Producto");
+
+                    String talla = item.isNull("talla")
+                            ? ""
+                            : item.optString("talla", "");
+
+                    String color = item.isNull("color")
+                            ? ""
+                            : item.optString("color", "");
+
+                    int cantidad = item.optInt(
+                            "cantidad", 0
+                    );
+
+                    double precio = item.optDouble(
+                            "precio", 0d
+                    );
+
+                    cantidadTotal += cantidad;
+
+                    productos.append("\n\n")
+                            .append(nombre);
+
+                    if (!talla.trim().isEmpty()) {
+
+                        productos.append("\nTalla: ")
+                                .append(talla);
+                    }
+
+                    if (!color.trim().isEmpty()) {
+
+                        productos.append(
+                                talla.trim().isEmpty()
+                                        ? "\nColor: "
+                                        : " | Color: "
+                        ).append(color);
+                    }
+
+                    productos.append("\nCantidad: ")
+                            .append(cantidad);
+
+                    productos.append("\nPrecio unitario: ")
+                            .append(
+                                    String.format(
+                                            Locale.US,
+                                            "$%.2f",
+                                            precio
+                                    )
+                            );
+
+                    productos.append("\nSubtotal: ")
+                            .append(
+                                    String.format(
+                                            Locale.US,
+                                            "$%.2f",
+                                            precio * cantidad
+                                    )
+                            );
+                }
+
+                detalle.append(cantidadTotal)
+                        .append(
+                                cantidadTotal == 1
+                                        ? " producto"
+                                        : " productos"
+                        );
+
+                if (items.length() > 0) {
+
+                    detalle.append(productos);
+
+                } else {
+
+                    detalle.append("\nSin detalle disponible");
                 }
 
             } catch (Exception e) {
 
                 android.util.Log.e(
+
                         "MiPedidoPedidos",
+
                         "Error leyendo productos",
+
                         e
+                );
+
+                detalle.setLength(0);
+
+                detalle.append(
+                        "No se pudo cargar el detalle del pedido"
                 );
             }
 
             h.detalle.setText(
-                    cantidad +
-                            (cantidad == 1
-                                    ? " producto"
-                                    : " productos")
+                    detalle.toString()
             );
 
             h.total.setText(
+
                     String.format(
-                            Locale.getDefault(),
+
+                            Locale.US,
+
                             "Total: $%.2f",
+
                             pedido.total
                     )
             );
         }
+
 
         @Override
         public int getItemCount() {
@@ -340,5 +482,20 @@ public class MisPedidosFragment extends Fragment {
                 );
             }
         }
+    }
+
+    @Override
+    public void onDestroyView() {
+
+        if (rv != null) {
+
+            rv.setAdapter(null);
+        }
+
+        rv = null;
+
+        vacio = null;
+
+        super.onDestroyView();
     }
 }

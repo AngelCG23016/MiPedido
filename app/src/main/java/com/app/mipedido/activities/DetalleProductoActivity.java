@@ -3,7 +3,9 @@ package com.app.mipedido.activities;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
@@ -15,12 +17,24 @@ import com.app.mipedido.database.ProductoRepository;
 import com.app.mipedido.databinding.ActivityDetalleProductoBinding;
 import com.app.mipedido.utils.CartManager;
 import com.app.mipedido.utils.PrefManager;
+
 import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+
+import java.util.LinkedHashSet;
+import java.util.Locale;
+import java.util.Set;
 
 public class DetalleProductoActivity extends AppCompatActivity {
 
     private ActivityDetalleProductoBinding binding;
+
+    private ProductoRepository repository;
+
     private Producto producto;
+
+    private int productoId;
+
     private int cantidad = 1;
 
     @Override
@@ -34,42 +48,90 @@ public class DetalleProductoActivity extends AppCompatActivity {
 
         setContentView(binding.getRoot());
 
-        binding.btnVolver.setOnClickListener(v -> finish());
+        binding.btnVolver.setOnClickListener(
+                v -> finish()
+        );
 
-        int id = getIntent().getIntExtra("id", 0);
+        repository = new ProductoRepository(this);
 
-        ProductoRepository repository =
-                new ProductoRepository(this);
+        productoId = getIntent().getIntExtra("id", 0);
 
-        producto = repository.obtenerPorId(id);
+        producto = repository.obtenerPorId(productoId);
 
-        if (producto != null) {
-            cargar();
+        if (producto == null) {
+
+            mostrarNoDisponible();
+
+            return;
         }
 
+        configurarRol();
+
+        configurarBotones();
+
+        cargar();
+    }
+
+    private void configurarRol() {
+
         PrefManager prefs = new PrefManager(this);
+
         boolean admin = prefs.isAdmin();
-        binding.layoutAdmin.setVisibility(admin ? View.VISIBLE : View.GONE);
-        binding.layoutCompraCliente.setVisibility(admin ? View.GONE : View.VISIBLE);
+
+        binding.layoutAdmin.setVisibility(
+                admin ? View.VISIBLE : View.GONE
+        );
+
+        binding.layoutCompraCliente.setVisibility(
+                admin ? View.GONE : View.VISIBLE
+        );
+    }
+
+    private void configurarBotones() {
 
         binding.btnMenosDetalle.setOnClickListener(v -> {
-            if (cantidad > 1) {
-                cantidad--;
-                binding.tvCantidadDetalle.setText(String.valueOf(cantidad));
-            }
-        });
-        binding.btnMasDetalle.setOnClickListener(v -> {
-            if (producto != null && cantidad < Math.max(1, producto.getStock())) {
-                cantidad++;
-                binding.tvCantidadDetalle.setText(String.valueOf(cantidad));
-            }
-        });
-        binding.btnAgregarCarrito.setOnClickListener(v -> agregarAlCarrito());
 
-        binding.btnEliminar.setOnClickListener(v -> eliminar());
+            if (cantidad > 1) {
+
+                cantidad--;
+
+                actualizarCantidad();
+            }
+        });
+
+        binding.btnMasDetalle.setOnClickListener(v -> {
+
+            if (producto != null
+                    && cantidad < producto.getStock()) {
+
+                cantidad++;
+
+                actualizarCantidad();
+            }
+        });
+
+        binding.btnAgregarCarrito.setOnClickListener(
+                v -> agregarAlCarrito()
+        );
+
+        binding.btnEliminar.setOnClickListener(
+                v -> eliminar()
+        );
+
         binding.btnEditar.setOnClickListener(v -> {
-            Intent intent = new Intent(this, EditarProductoActivity.class);
-            intent.putExtra("id", producto.getId());
+
+            if (producto == null
+                    || !new PrefManager(this).isAdmin()) {
+                return;
+            }
+
+            Intent intent = new Intent(
+                    this,
+                    EditarProductoActivity.class
+            );
+
+            intent.putExtra("id", productoId);
+
             startActivity(intent);
         });
     }
@@ -79,26 +141,41 @@ public class DetalleProductoActivity extends AppCompatActivity {
 
         super.onResume();
 
-        if (producto != null) {
-
-            ProductoRepository repository =
-                    new ProductoRepository(this);
-
-            producto = repository.obtenerPorId(
-                    producto.getId()
-            );
-
-            if (producto != null) {
-                cargar();
-            }
+        if (repository == null || isFinishing()) {
+            return;
         }
+
+        producto = repository.obtenerPorId(productoId);
+
+        if (producto == null) {
+
+            mostrarNoDisponible();
+
+            return;
+        }
+
+        configurarRol();
+
+        cargar();
     }
 
     private void cargar() {
 
-        binding.tvNombre.setText(producto.getNombre());
-        binding.tvSku.setText(producto.getSku());
-        binding.tvCategoria.setText(producto.getCategoria());
+        if (producto == null) {
+            return;
+        }
+
+        binding.tvNombre.setText(
+                producto.getNombre()
+        );
+
+        binding.tvSku.setText(
+                producto.getSku()
+        );
+
+        binding.tvCategoria.setText(
+                producto.getCategoria()
+        );
 
         String genero = producto.getGenero();
 
@@ -110,7 +187,7 @@ public class DetalleProductoActivity extends AppCompatActivity {
 
         binding.tvPrecio.setText(
                 String.format(
-                        java.util.Locale.getDefault(),
+                        Locale.getDefault(),
                         "$%.2f",
                         producto.getPrecio()
                 )
@@ -120,50 +197,176 @@ public class DetalleProductoActivity extends AppCompatActivity {
                 producto.getStock() + " unidades"
         );
 
-        binding.tvEstado.setText(producto.getEstado());
+        binding.tvEstado.setText(
+                producto.getEstado()
+        );
+
+        String descripcion =
+                producto.getDescripcion();
+
+        binding.tvDescripcion.setText(
+
+                descripcion == null
+                        || descripcion.trim().isEmpty()
+
+                        ? "Sin descripción"
+
+                        : descripcion.trim()
+        );
+
+        cargarChips(
+                binding.chipTallas,
+                producto.getTallas()
+        );
+
+        cargarChips(
+                binding.chipColores,
+                producto.getColores()
+        );
+
+        actualizarCantidad();
+
+        cargarImagen(
+                binding.imgProducto,
+                producto.getImagen()
+        );
+    }
+
+    private void actualizarCantidad() {
+
+        int stock = producto == null
+                ? 0
+                : Math.max(0, producto.getStock());
+
+        if (stock == 0) {
+
+            cantidad = 0;
+
+        } else {
+
+            cantidad = Math.max(
+                    1,
+                    Math.min(cantidad, stock)
+            );
+        }
 
         binding.tvCantidadDetalle.setText(
                 String.valueOf(cantidad)
         );
 
-        binding.btnAgregarCarrito.setEnabled(
-                producto.getStock() > 0
+        binding.btnMenosDetalle.setEnabled(
+                stock > 0 && cantidad > 1
         );
 
-        if (producto.getStock() <= 0) {
-            binding.btnAgregarCarrito.setText("Producto agotado");
-        } else {
-            binding.btnAgregarCarrito.setText("Agregar al carrito");
-        }
+        binding.btnMasDetalle.setEnabled(
+                stock > 0 && cantidad < stock
+        );
 
-        try {
+        binding.btnAgregarCarrito.setEnabled(
+                stock > 0
+        );
 
-            if (producto.getImagen() != null
-                    && !producto.getImagen().isEmpty()) {
+        binding.btnAgregarCarrito.setText(
+                stock > 0
 
-                binding.imgProducto.setImageURI(
-                        Uri.parse(producto.getImagen())
-                );
+                        ? "Agregar al carrito"
 
-            } else {
+                        : "Producto agotado"
+        );
+    }
 
-                binding.imgProducto.setImageResource(
-                        R.drawable.ic_inventory_24
-                );
-            }
+    private void cargarChips(
+            ChipGroup grupo,
+            String csv
+    ) {
 
-        } catch (Exception e) {
+        String seleccionada = textoChip(
+                grupo.getCheckedChipId()
+        );
 
-            binding.imgProducto.setImageResource(
-                    R.drawable.ic_inventory_24
+        grupo.removeAllViews();
+
+        grupo.setSingleSelection(true);
+
+        grupo.setSelectionRequired(false);
+
+        Set<String> opciones = obtenerOpciones(csv);
+
+        for (String opcion : opciones) {
+
+            Chip chip = new Chip(this);
+
+            chip.setId(
+                    View.generateViewId()
             );
+
+            chip.setText(opcion);
+
+            chip.setCheckable(true);
+
+            chip.setClickable(true);
+
+            grupo.addView(chip);
+
+            if (opcion.equals(seleccionada)) {
+
+                grupo.check(chip.getId());
+            }
         }
     }
 
+    private Set<String> obtenerOpciones(String csv) {
+
+        Set<String> opciones =
+                new LinkedHashSet<>();
+
+        if (csv == null || csv.trim().isEmpty()) {
+            return opciones;
+        }
+
+        for (String valor : csv.split(",")) {
+
+            String limpio = valor.trim();
+
+            if (!limpio.isEmpty()) {
+
+                opciones.add(limpio);
+            }
+        }
+
+        return opciones;
+    }
+
+    private String textoChip(int id) {
+
+        if (id == View.NO_ID) {
+            return "";
+        }
+
+        View vista = binding.getRoot()
+                .findViewById(id);
+
+        if (!(vista instanceof Chip)) {
+            return "";
+        }
+
+        Chip chip = (Chip) vista;
+
+        if (!chip.isChecked()) {
+            return "";
+        }
+
+        return chip.getText()
+                .toString()
+                .trim();
+    }
 
     private void agregarAlCarrito() {
 
-        if (producto == null) return;
+        if (producto == null
+                || new PrefManager(this).isAdmin()) {
+            return;
+        }
 
         String talla = textoChip(
                 binding.chipTallas.getCheckedChipId()
@@ -177,36 +380,55 @@ public class DetalleProductoActivity extends AppCompatActivity {
 
         if (talla.isEmpty() && color.isEmpty()) {
 
-            advertencia = "Debes seleccionar una talla y un color.";
+            advertencia =
+                    "Debes seleccionar una talla y un color.";
 
         } else if (talla.isEmpty()) {
 
-            advertencia = "Debes seleccionar una talla.";
+            advertencia =
+                    "Debes seleccionar una talla.";
 
         } else if (color.isEmpty()) {
 
-            advertencia = "Debes seleccionar un color.";
+            advertencia =
+                    "Debes seleccionar un color.";
         }
 
         if (!advertencia.isEmpty()) {
 
             new AlertDialog.Builder(this)
-                    .setTitle("Características obligatorias")
+
+                    .setTitle(
+                            "Características obligatorias"
+                    )
+
                     .setMessage(advertencia)
-                    .setPositiveButton("Entendido", null)
+
+                    .setPositiveButton(
+                            "Entendido",
+                            null
+                    )
+
                     .show();
 
             return;
         }
 
-        ProductoRepository repository =
-                new ProductoRepository(this);
-
         Producto actualizado =
-                repository.obtenerPorId(producto.getId());
+                repository.obtenerPorId(productoId);
 
-        if (actualizado == null
-                || actualizado.getStock() <= 0) {
+        if (actualizado == null) {
+
+            mostrarNoDisponible();
+
+            return;
+        }
+
+        producto = actualizado;
+
+        if (actualizado.getStock() <= 0) {
+
+            cargar();
 
             Toast.makeText(
                     this,
@@ -217,12 +439,46 @@ public class DetalleProductoActivity extends AppCompatActivity {
             return;
         }
 
+        if (!obtenerOpciones(
+                actualizado.getTallas()
+        ).contains(talla)
+
+                || !obtenerOpciones(
+                actualizado.getColores()
+        ).contains(color)) {
+
+            cargar();
+
+            new AlertDialog.Builder(this)
+
+                    .setTitle(
+                            "Características actualizadas"
+                    )
+
+                    .setMessage(
+                            "Las tallas o colores disponibles "
+                                    + "han cambiado. Selecciona "
+                                    + "nuevamente las características."
+                    )
+
+                    .setPositiveButton(
+                            "Entendido",
+                            null
+                    )
+
+                    .show();
+
+            return;
+        }
+
         if (cantidad <= 0
                 || cantidad > actualizado.getStock()) {
 
+            cargar();
+
             Toast.makeText(
                     this,
-                    "Cantidad no disponible",
+                    "Cantidad no disponible. Revisa el stock.",
                     Toast.LENGTH_SHORT
             ).show();
 
@@ -232,12 +488,19 @@ public class DetalleProductoActivity extends AppCompatActivity {
         CartManager cart = new CartManager(this);
 
         boolean agregado = cart.add(
+
                 actualizado.getId(),
+
                 actualizado.getNombre(),
+
                 actualizado.getPrecio(),
+
                 cantidad,
+
                 actualizado.getImagen(),
+
                 talla,
+
                 color
         );
 
@@ -261,45 +524,146 @@ public class DetalleProductoActivity extends AppCompatActivity {
         finish();
     }
 
-    private String textoChip(int id) {
-
-        if (id == View.NO_ID) {
-            return "";
-        }
-
-        Chip chip = binding.getRoot().findViewById(id);
-
-        if (chip == null || !chip.isChecked()) {
-            return "";
-        }
-
-        return chip.getText().toString().trim();
-    }
-
-
     private void eliminar() {
 
+        if (producto == null
+                || !new PrefManager(this).isAdmin()) {
+            return;
+        }
+
         new AlertDialog.Builder(this)
-                .setTitle("Eliminar")
+
+                .setTitle("Eliminar producto")
+
                 .setMessage(
                         "¿Desea eliminar este producto?"
                 )
+
                 .setPositiveButton(
+
                         "Eliminar",
+
                         (dialog, which) -> {
 
-                            ProductoRepository repository =
-                                    new ProductoRepository(this);
+                            if (!new PrefManager(this).isAdmin()) {
+                                return;
+                            }
 
-                            repository.eliminar(producto);
+                            try {
 
-                            finish();
+                                Producto actual =
+                                        repository.obtenerPorId(
+                                                productoId
+                                        );
+
+                                if (actual == null) {
+
+                                    mostrarNoDisponible();
+
+                                    return;
+                                }
+
+                                repository.eliminar(actual);
+
+                                Toast.makeText(
+                                        this,
+                                        "Eliminación registrada localmente",
+                                        Toast.LENGTH_SHORT
+                                ).show();
+
+                                finish();
+
+                            } catch (Exception e) {
+
+                                Log.e(
+                                        "MiPedidoProducto",
+                                        "Error eliminando producto",
+                                        e
+                                );
+
+                                Toast.makeText(
+                                        this,
+                                        "No se pudo eliminar el producto",
+                                        Toast.LENGTH_LONG
+                                ).show();
+                            }
                         }
                 )
+
                 .setNegativeButton(
                         "Cancelar",
                         null
                 )
+
                 .show();
+    }
+
+    private void mostrarNoDisponible() {
+
+        Toast.makeText(
+                this,
+                "El producto ya no está disponible",
+                Toast.LENGTH_LONG
+        ).show();
+
+        finish();
+    }
+
+    private void cargarImagen(
+            ImageView view,
+            String valor
+    ) {
+
+        try {
+
+            if (valor != null
+                    && valor.startsWith("drawable:")) {
+
+                int id = getResources().getIdentifier(
+
+                        valor.substring(
+                                "drawable:".length()
+                        ),
+
+                        "drawable",
+
+                        getPackageName()
+                );
+
+                if (id != 0) {
+
+                    view.setImageResource(id);
+
+                    return;
+                }
+            }
+
+            if (valor != null
+                    && !valor.trim().isEmpty()) {
+
+                view.setImageURI(
+                        Uri.parse(valor)
+                );
+
+                if (view.getDrawable() == null) {
+
+                    view.setImageResource(
+                            R.drawable.ic_inventory_24
+                    );
+                }
+
+            } else {
+
+                view.setImageResource(
+                        R.drawable.ic_inventory_24
+                );
+            }
+
+        } catch (Exception e) {
+
+            view.setImageResource(
+                    R.drawable.ic_inventory_24
+            );
+        }
     }
 }

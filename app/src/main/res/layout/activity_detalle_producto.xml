@@ -9,8 +9,6 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <!-- Toolbar -->
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
@@ -21,16 +19,18 @@
 
         <ImageButton
             android:id="@+id/btnVolver"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:background="@android:color/transparent"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:contentDescription="Volver"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_arrow_back"
-            android:tint="?attr/colorOnPrimary" />
+            app:tint="?attr/colorOnPrimary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
+            android:layout_marginStart="8dp"
             android:text="Detalle producto"
             android:textColor="?attr/colorOnPrimary"
             android:textSize="20sp"
@@ -163,6 +163,22 @@
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="16sp" />
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="DESCRIPCIÓN"
+                android:textColor="?attr/colorOutline"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvDescripcion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingBottom="16dp"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="15sp" />
+
             <LinearLayout
                 android:id="@+id/layoutCompraCliente"
                 android:layout_width="match_parent"
@@ -184,37 +200,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:selectionRequired="false"
-                    app:singleSelection="true">
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/tallaS"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="S" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/tallaM"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="M" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/tallaL"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="L" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/tallaXL"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="XL" />
-
-                </com.google.android.material.chip.ChipGroup>
+                    app:singleSelection="true" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -230,30 +216,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:selectionRequired="false"
-                    app:singleSelection="true">
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/colorNegro"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Negro" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/colorBlanco"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Blanco" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/colorAzul"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Azul" />
-
-                </com.google.android.material.chip.ChipGroup>
+                    app:singleSelection="true" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -273,6 +236,7 @@
 
                     <ImageButton
                         android:id="@+id/btnMenosDetalle"
+                        android:contentDescription="Disminuir cantidad"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
@@ -291,6 +255,7 @@
 
                     <ImageButton
                         android:id="@+id/btnMasDetalle"
+                        android:contentDescription="Aumentar cantidad"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
@@ -317,7 +282,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:visibility="gone">
 
                 <Button
                     android:id="@+id/btnEditar"

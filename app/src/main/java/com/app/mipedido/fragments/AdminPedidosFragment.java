@@ -359,64 +359,228 @@ public class AdminPedidosFragment extends Fragment {
             return new VH(view);
         }
 
+
         @Override
         public void onBindViewHolder(
                 @NonNull VH h,
                 int position
         ) {
+
             PedidoLocal pedido = data.get(position);
 
-            Usuario cliente = db.usuarioDao()
-                    .porId(pedido.usuarioId);
+            String nombreCliente =
+                    pedido.nombreCliente != null
+                            && !pedido.nombreCliente.trim().isEmpty()
 
-            String nombreCliente = cliente == null
-                    ? "Usuario #" + pedido.usuarioId
-                    : cliente.usuario;
+                            ? pedido.nombreCliente.trim()
+
+                            : "Usuario #" + pedido.usuarioId;
+
+            String emailCliente =
+                    pedido.emailCliente == null
+
+                            ? ""
+
+                            : pedido.emailCliente.trim();
 
             h.id.setText("Pedido #" + pedido.id);
-            h.fecha.setText(pedido.fecha);
-            h.estado.setText(pedido.estado);
-            h.estado.setTextColor(android.graphics.Color.parseColor(
-                    "Cancelado".equals(pedido.estado) ? "#D32F2F" : "#2E7D32"));
 
-            int cantidad = 0;
+            h.fecha.setText(pedido.fecha);
+
+            h.estado.setText(pedido.estado);
+
+            String colorEstado;
+
+            switch (pedido.estado == null ? "" : pedido.estado) {
+
+                case "Cancelado":
+                    colorEstado = "#D32F2F";
+                    break;
+
+                case "Pendiente":
+                    colorEstado = "#E65100";
+                    break;
+
+                case "En preparacion":
+                case "En preparación":
+                    colorEstado = "#1565C0";
+                    break;
+
+                case "Enviado":
+                    colorEstado = "#6A1B9A";
+                    break;
+
+                case "Entregado":
+                    colorEstado = "#2E7D32";
+                    break;
+
+                default:
+                    colorEstado = "#757575";
+                    break;
+            }
+
+            h.estado.setTextColor(
+                    android.graphics.Color.parseColor(
+                            colorEstado
+                    )
+            );
+
+            StringBuilder detalle = new StringBuilder();
+
+            detalle.append("Cliente: ")
+                    .append(nombreCliente);
+
+            if (!emailCliente.isEmpty()) {
+
+                detalle.append("\nCorreo: ")
+                        .append(emailCliente);
+            }
+
+            int cantidadTotal = 0;
+
+            StringBuilder productos = new StringBuilder();
 
             try {
+
                 JSONArray items = new JSONArray(
+
                         pedido.itemsJson == null
+
                                 ? "[]"
+
                                 : pedido.itemsJson
                 );
 
                 for (int i = 0; i < items.length(); i++) {
+
                     JSONObject item = items.getJSONObject(i);
-                    cantidad += item.optInt("cantidad");
+
+                    String nombre = item.isNull("nombre")
+                            ? "Producto"
+                            : item.optString("nombre", "Producto");
+
+                    String talla = item.isNull("talla")
+                            ? ""
+                            : item.optString("talla", "");
+
+                    String color = item.isNull("color")
+                            ? ""
+                            : item.optString("color", "");
+
+                    double precio = item.optDouble(
+                            "precio", 0d
+                    );
+
+                    int cantidad = item.optInt(
+                            "cantidad", 0
+                    );
+
+                    cantidadTotal += cantidad;
+
+                    productos.append("\n\n")
+                            .append(nombre);
+
+                    if (!talla.trim().isEmpty()) {
+
+                        productos.append("\nTalla: ")
+                                .append(talla);
+                    }
+
+                    if (!color.trim().isEmpty()) {
+
+                        productos.append(" | Color: ")
+                                .append(color);
+                    }
+
+                    productos.append("\nCantidad: ")
+                            .append(cantidad);
+
+                    productos.append("\nPrecio unitario: ")
+                            .append(
+                                    String.format(
+                                            Locale.US,
+                                            "$%.2f",
+                                            precio
+                                    )
+                            );
+
+                    productos.append("\nSubtotal: ")
+                            .append(
+                                    String.format(
+                                            Locale.US,
+                                            "$%.2f",
+                                            precio * cantidad
+                                    )
+                            );
+                }
+
+                detalle.append("\nProductos: ")
+                        .append(cantidadTotal);
+
+                if (items.length() > 0) {
+
+                    detalle.append("\n")
+                            .append(productos);
+
+                } else {
+
+                    detalle.append("\nSin detalle disponible");
                 }
 
             } catch (Exception e) {
+
                 android.util.Log.e(
+
                         "MiPedido",
+
                         "No se pudo leer el detalle del pedido",
+
                         e
+                );
+
+                detalle.append(
+                        "\nNo se pudo cargar el detalle"
                 );
             }
 
             h.detalle.setText(
-                    "Cliente: " + nombreCliente +
-                            "\nProductos: " + cantidad
+                    detalle.toString()
             );
 
             h.total.setText(
+
                     String.format(
-                            Locale.getDefault(),
+
+                            Locale.US,
+
                             "Total: $%.2f",
+
                             pedido.total
                     )
             );
 
-            h.itemView.setOnClickListener("Cancelado".equals(pedido.estado)
-                    ? null : v -> mostrarOpciones(pedido));
+            boolean editable =
+
+                    "Pendiente".equals(pedido.estado)
+
+                            || "En preparación".equals(pedido.estado)
+
+                            || "En preparacion".equals(pedido.estado)
+
+                            || "Enviado".equals(pedido.estado);
+
+            h.itemView.setOnClickListener(
+
+                    editable
+
+                            ? v -> mostrarOpciones(pedido)
+
+                            : null
+            );
+
+            h.itemView.setClickable(editable);
         }
+
 
         @Override
         public int getItemCount() {
@@ -437,5 +601,19 @@ public class AdminPedidosFragment extends Fragment {
                 total = v.findViewById(R.id.tvPedidoTotal);
             }
         }
+    }
+
+    @Override
+    public void onDestroyView() {
+
+        if (rv != null) {
+
+            rv.setAdapter(null);
+        }
+
+        rv = null;
+        tvVacio = null;
+
+        super.onDestroyView();
     }
 }

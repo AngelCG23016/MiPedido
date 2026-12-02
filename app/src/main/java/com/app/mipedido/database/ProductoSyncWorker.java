@@ -40,6 +40,14 @@ public class ProductoSyncWorker extends Worker {
 
     private final ApiService api;
 
+    private static class DatosInvalidosException extends Exception {
+
+        DatosInvalidosException(String mensaje) {
+            super(mensaje);
+        }
+    }
+
+
     public ProductoSyncWorker(
             @NonNull Context appContext,
             @NonNull WorkerParameters params
@@ -165,6 +173,19 @@ public class ProductoSyncWorker extends Worker {
                     bloqueados.add(op.productoId);
                     quedanPendientes = true;
                 }
+
+            } catch (DatosInvalidosException e) {
+
+                Log.e(
+                        TAG,
+                        "Datos invalidos. Operacion "
+                                + op.id
+                                + " | Producto "
+                                + op.productoId
+                                + " | " + e.getMessage()
+                );
+
+                bloqueados.add(op.productoId);
 
             } catch (Exception e) {
 
@@ -328,6 +349,7 @@ public class ProductoSyncWorker extends Worker {
                             remoto.setImagen(imagenActual);
                         }
 
+
                         boolean cambio =
                                 !Objects.equals(
                                         local.getNombre(),
@@ -341,17 +363,31 @@ public class ProductoSyncWorker extends Worker {
                                         local.getCategoria(),
                                         remoto.getCategoria()
                                 )
-                                || !Objects.equals(local.getGenero(), remoto.getGenero())
+                                        || !Objects.equals(
+                                        local.getGenero(),
+                                        remoto.getGenero()
+                                )
                                         || Double.compare(
                                         local.getPrecio(),
                                         remoto.getPrecio()
                                 ) != 0
                                         || local.getStock() != remoto.getStock()
-                                        || local.getStockMinimo()
-                                        != remoto.getStockMinimo()
+                                        || local.getStockMinimo() != remoto.getStockMinimo()
                                         || !Objects.equals(
                                         local.getImagen(),
                                         remoto.getImagen()
+                                )
+                                        || !Objects.equals(
+                                        local.getDescripcion(),
+                                        remoto.getDescripcion()
+                                )
+                                        || !Objects.equals(
+                                        local.getTallas(),
+                                        remoto.getTallas()
+                                )
+                                        || !Objects.equals(
+                                        local.getColores(),
+                                        remoto.getColores()
                                 );
 
                         if (cambio) {
@@ -362,6 +398,7 @@ public class ProductoSyncWorker extends Worker {
 
                             actualizados++;
                         }
+
                     }
                 }
 
@@ -468,7 +505,22 @@ public class ProductoSyncWorker extends Worker {
                     ).execute();
 
             if (!respuesta.isSuccessful()) {
-                Log.e(TAG, "POST rechazado. HTTP " + respuesta.code());
+
+                String detalle = respuesta.errorBody() != null
+                        ? respuesta.errorBody().string()
+                        : "Sin detalles";
+
+                Log.e(
+                        TAG,
+                        "POST rechazado. HTTP "
+                                + respuesta.code()
+                                + " | " + detalle
+                );
+
+                if (respuesta.code() == 400) {
+                    throw new DatosInvalidosException(detalle);
+                }
+
                 return false;
             }
 
@@ -553,11 +605,20 @@ public class ProductoSyncWorker extends Worker {
 
         if (!respuesta.isSuccessful()) {
 
+            String detalle = respuesta.errorBody() != null
+                    ? respuesta.errorBody().string()
+                    : "Sin detalles";
+
             Log.e(
                     TAG,
                     "PUT rechazado. HTTP "
                             + respuesta.code()
+                            + " | " + detalle
             );
+
+            if (respuesta.code() == 400) {
+                throw new DatosInvalidosException(detalle);
+            }
 
             return false;
         }

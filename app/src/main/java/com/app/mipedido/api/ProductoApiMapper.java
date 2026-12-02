@@ -10,9 +10,10 @@ public final class ProductoApiMapper {
 
     private ProductoApiMapper() {
     }
-
     public static JsonObject desdeProducto(Producto producto) {
+
         JsonObject json = new JsonObject();
+
         json.addProperty("nombre", producto.getNombre());
         json.addProperty("sku", producto.getSku());
         json.addProperty("categoria", producto.getCategoria());
@@ -20,20 +21,59 @@ public final class ProductoApiMapper {
         json.addProperty("precio", producto.getPrecio());
         json.addProperty("stock", producto.getStock());
         json.addProperty("stockMinimo", producto.getStockMinimo());
+
+        json.addProperty("descripcion", producto.getDescripcion());
+        json.addProperty("tallas", producto.getTallas());
+        json.addProperty("colores", producto.getColores());
+
         return json;
     }
 
     public static JsonObject desdeOperacion(String datosJson)
             throws JSONException {
+
         JSONObject datos = new JSONObject(datosJson);
         JsonObject json = new JsonObject();
+
         json.addProperty("nombre", datos.getString("nombre"));
         json.addProperty("sku", datos.getString("sku"));
         json.addProperty("categoria", datos.getString("categoria"));
-        if (datos.has("genero") && !datos.isNull("genero")) json.addProperty("genero", datos.getString("genero"));
+
+        if (datos.has("genero") && !datos.isNull("genero")) {
+            json.addProperty("genero", datos.getString("genero"));
+        }
+
         json.addProperty("precio", datos.getDouble("precio"));
         json.addProperty("stock", datos.getInt("stock"));
         json.addProperty("stockMinimo", datos.getInt("stockMinimo"));
+
+        if (datos.has("descripcion")
+                && !datos.isNull("descripcion")) {
+
+            json.addProperty(
+                    "descripcion",
+                    datos.getString("descripcion")
+            );
+        }
+
+        if (datos.has("tallas")
+                && !datos.isNull("tallas")) {
+
+            json.addProperty(
+                    "tallas",
+                    datos.getString("tallas")
+            );
+        }
+
+        if (datos.has("colores")
+                && !datos.isNull("colores")) {
+
+            json.addProperty(
+                    "colores",
+                    datos.getString("colores")
+            );
+        }
+
         return json;
     }
 
@@ -57,8 +97,9 @@ public final class ProductoApiMapper {
                 json.get("categoria").getAsString()
         );
 
-        producto.setGenero(json.has("genero") && !json.get("genero").isJsonNull()
-                ? json.get("genero").getAsString() : "Unisex");
+        producto.setGenero(
+                obtenerTexto(json, "genero", "Unisex")
+        );
 
         producto.setPrecio(
                 json.get("precio").getAsDouble()
@@ -72,17 +113,37 @@ public final class ProductoApiMapper {
                 json.get("stockMinimo").getAsInt()
         );
 
-        String imagenUrl = "";
+        producto.setImagen(
+                obtenerTexto(json, "imagenUrl", "")
+        );
 
-        if (json.has("imagenUrl")
-                && !json.get("imagenUrl").isJsonNull()) {
+        producto.setDescripcion(
+                obtenerTexto(json, "descripcion", "")
+        );
 
-            imagenUrl = json.get("imagenUrl").getAsString();
-        }
+        producto.setTallas(
+                obtenerTexto(json, "tallas", "S,M,L,XL")
+        );
 
-        producto.setImagen(imagenUrl);
+        producto.setColores(
+                obtenerTexto(json, "colores", "Negro,Blanco,Azul")
+        );
 
         return producto;
     }
 
+    private static String obtenerTexto(
+            JsonObject json,
+            String campo,
+            String valorPredeterminado
+    ) {
+
+        if (!json.has(campo)
+                || json.get(campo).isJsonNull()) {
+
+            return valorPredeterminado;
+        }
+
+        return json.get(campo).getAsString();
+    }
 }

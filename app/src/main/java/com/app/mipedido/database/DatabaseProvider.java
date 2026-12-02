@@ -99,6 +99,7 @@ public final class DatabaseProvider {
                     );
                 }
             };
+
     private static final Migration MIGRATION_5_6 =
             new Migration(5, 6) {
 
@@ -119,12 +120,63 @@ public final class DatabaseProvider {
                 }
             };
 
-    private static final Migration MIGRATION_6_7 = new Migration(6, 7) {
-        @Override
-        public void migrate(@NonNull SupportSQLiteDatabase db) {
-            db.execSQL("ALTER TABLE productos ADD COLUMN genero TEXT");
-        }
-    };
+    private static final Migration MIGRATION_6_7 =
+            new Migration(6, 7) {
+
+                @Override
+                public void migrate(
+                        @NonNull SupportSQLiteDatabase db
+                ) {
+
+                    db.execSQL(
+                            "ALTER TABLE `productos` " +
+                                    "ADD COLUMN `genero` TEXT"
+                    );
+                }
+            };
+    private static final Migration MIGRATION_7_8 =
+            new Migration(7, 8) {
+
+                @Override
+                public void migrate(
+                        @NonNull SupportSQLiteDatabase db
+                ) {
+
+                    db.execSQL(
+                            "ALTER TABLE `pedidos` " +
+                                    "ADD COLUMN `nombreCliente` TEXT"
+                    );
+
+                    db.execSQL(
+                            "ALTER TABLE `pedidos` " +
+                                    "ADD COLUMN `emailCliente` TEXT"
+                    );
+                }
+            };
+    private static final Migration MIGRATION_8_9 =
+            new Migration(8, 9) {
+
+                @Override
+                public void migrate(
+                        @NonNull SupportSQLiteDatabase db
+                ) {
+
+                    db.execSQL(
+                            "ALTER TABLE `productos` " +
+                                    "ADD COLUMN `descripcion` TEXT"
+                    );
+
+                    db.execSQL(
+                            "ALTER TABLE `productos` " +
+                                    "ADD COLUMN `tallas` TEXT"
+                    );
+
+                    db.execSQL(
+                            "ALTER TABLE `productos` " +
+                                    "ADD COLUMN `colores` TEXT"
+                    );
+                }
+            };
 
     public static AppDatabase get(Context context) {
 
@@ -144,7 +196,10 @@ public final class DatabaseProvider {
                                     MIGRATION_2_3,
                                     MIGRATION_3_4,
                                     MIGRATION_4_5,
-                                    MIGRATION_5_6, MIGRATION_6_7
+                                    MIGRATION_5_6,
+                                    MIGRATION_6_7,
+                                    MIGRATION_7_8,
+                                    MIGRATION_8_9
                             )
                             .allowMainThreadQueries()
                             .build();

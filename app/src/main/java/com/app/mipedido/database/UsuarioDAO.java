@@ -1,4 +1,3 @@
-
 package com.app.mipedido.database;
 
 import androidx.room.Dao;

@@ -1,4 +1,3 @@
-
 package com.app.mipedido.database;
 
 import androidx.room.Entity;
@@ -16,18 +15,13 @@ public class Producto {
     private String sku;
     private String categoria;
     private String genero;
-
-    public String getGenero() {
-        return "Hombre".equals(genero) || "Mujer".equals(genero) ? genero : "Unisex";
-    }
-
-    public void setGenero(String genero) {
-        this.genero = genero;
-    }
     private double precio;
     private int stock;
     private int stockMinimo;
     private String imagen;
+    private String descripcion;
+    private String tallas;
+    private String colores;
 
     public Producto() {
     }
@@ -92,6 +86,17 @@ public class Producto {
         this.categoria = categoria;
     }
 
+    public String getGenero() {
+        return "Hombre".equals(genero)
+                || "Mujer".equals(genero)
+                ? genero
+                : "Unisex";
+    }
+
+    public void setGenero(String genero) {
+        this.genero = genero;
+    }
+
     public double getPrecio() {
         return precio;
     }
@@ -122,6 +127,36 @@ public class Producto {
 
     public void setImagen(String imagen) {
         this.imagen = imagen;
+    }
+
+    public String getDescripcion() {
+        return descripcion == null
+                ? ""
+                : descripcion.trim();
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
+
+    public String getTallas() {
+        return tallas == null || tallas.trim().isEmpty()
+                ? "S,M,L,XL"
+                : tallas.trim();
+    }
+
+    public void setTallas(String tallas) {
+        this.tallas = tallas;
+    }
+
+    public String getColores() {
+        return colores == null || colores.trim().isEmpty()
+                ? "Negro,Blanco,Azul"
+                : colores.trim();
+    }
+
+    public void setColores(String colores) {
+        this.colores = colores;
     }
 
     public String getEstado() {

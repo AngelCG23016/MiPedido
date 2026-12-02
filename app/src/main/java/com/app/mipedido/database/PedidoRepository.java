@@ -532,42 +532,146 @@ public class PedidoRepository {
         }
     }
 
-    public Resultado cancelarPedido(String pedidoId, String token) {
+
+    public Resultado cancelarPedido(
+            String pedidoId,
+            String token
+    ) {
+
         synchronized (BLOQUEO) {
-            if (token == null || !token.equals(ApiSession.obtenerAutorizacion())) {
-                return new Resultado(null, "Debes iniciar sesión nuevamente");
+
+            if (token == null
+                    || !token.equals(
+                    ApiSession.obtenerAutorizacion()
+            )) {
+
+                return new Resultado(
+                        null,
+                        "Debes iniciar sesión nuevamente"
+                );
             }
+
             try {
-                Response<JsonObject> respuesta = api.cancelarPedido(
-                        token, pedidoId, new JsonObject()).execute();
+
+                Response<JsonObject> respuesta =
+                        api.cancelarPedido(
+                                token,
+                                pedidoId,
+                                new JsonObject()
+                        ).execute();
+
                 if (!respuesta.isSuccessful()) {
-                    return new Resultado(null, obtenerError(respuesta));
+
+                    return new Resultado(
+                            null,
+                            obtenerError(respuesta)
+                    );
                 }
-                if (respuesta.body() == null || !respuesta.body().has("pedido")) {
-                    return new Resultado(null, "Respuesta incompleta; actualiza tus pedidos");
+
+                if (respuesta.body() == null
+                        || !respuesta.body().has("pedido")) {
+
+                    return new Resultado(
+                            null,
+                            "Respuesta incompleta; actualiza tus pedidos"
+                    );
                 }
-                JsonObject datos = respuesta.body().getAsJsonObject("pedido");
-                if (!pedidoId.equals(datos.get("id").getAsString())
-                        || !"Cancelado".equals(datos.get("estado").getAsString())) {
-                    return new Resultado(null, "Respuesta inesperada; actualiza tus pedidos");
+
+                JsonObject datos = respuesta.body()
+                        .getAsJsonObject("pedido");
+
+                if (!pedidoId.equals(
+                        datos.get("id").getAsString()
+                ) || !"Cancelado".equals(
+                        datos.get("estado").getAsString()
+                )) {
+
+                    return new Resultado(
+                            null,
+                            "Respuesta inesperada; actualiza tus pedidos"
+                    );
                 }
-                if (!token.equals(ApiSession.obtenerAutorizacion())) {
-                    return new Resultado(null, "La sesión ha cambiado");
+
+                if (!token.equals(
+                        ApiSession.obtenerAutorizacion()
+                )) {
+
+                    return new Resultado(
+                            null,
+                            "La sesión ha cambiado"
+                    );
                 }
 
                 try {
-                    db.pedidoDao().guardarDesdeApi(PedidoApiMapper.convertir(db, datos));
-                    ProductoRepository.solicitarSincronizacion(context);
+
+                    db.pedidoDao().guardarDesdeApi(
+                            PedidoApiMapper.convertir(
+                                    db,
+                                    datos
+                            )
+                    );
+
                 } catch (Exception e) {
-                    Log.e("MiPedidoPedidos", "Cancelado; falta actualizar caché", e);
+
+                    Log.e(
+                            "MiPedidoPedidos",
+                            "Cancelado; falta actualizar caché",
+                            e
+                    );
                 }
-                return new Resultado(pedidoId, null);
+
+                actualizarExistencias(token, datos);
+
+                try {
+
+                    PedidoCloudSync.solicitar(context);
+
+                } catch (Exception e) {
+
+                    Log.e(
+                            "MiPedidoPedidos",
+                            "No se pudo actualizar los pedidos",
+                            e
+                    );
+                }
+
+
+                try {
+
+                    ProductoRepository
+                            .solicitarActualizacionCatalogo(context);
+
+                } catch (Exception e) {
+
+                    Log.e(
+                            "MiPedidoPedidos",
+                            "No se pudo actualizar el catálogo",
+                            e
+                    );
+                }
+
+                return new Resultado(
+                        pedidoId,
+                        null
+                );
+
             } catch (Exception e) {
-                Log.e("MiPedidoPedidos", "Error cancelando pedido", e);
-                return new Resultado(null, "No se pudo verificar la cancelación. Actualiza tus pedidos o reintenta.");
+
+                Log.e(
+                        "MiPedidoPedidos",
+                        "Error cancelando pedido",
+                        e
+                );
+
+                return new Resultado(
+                        null,
+                        "No se pudo verificar la cancelación. "
+                                + "Actualiza tus pedidos o reintenta."
+                );
             }
         }
     }
+
 
     private String obtenerError(
             Response<JsonObject> respuesta
@@ -714,6 +818,21 @@ public class PedidoRepository {
         });
 
         return pedidos;
+    }
+
+    public int contarPendientesLocales() {
+
+        int cantidad = 0;
+
+        for (PedidoLocal pedido : db.pedidoDao().obtenerTodos()) {
+
+            if ("Pendiente".equals(pedido.estado)) {
+
+                cantidad++;
+            }
+        }
+
+        return cantidad;
     }
 
 
