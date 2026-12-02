@@ -1,4 +1,3 @@
-
 package com.app.mipedido.activities;
 
 import android.content.Context;
@@ -31,13 +30,21 @@ public class SplashActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
         setContentView(R.layout.activity_splash);
 
         PrefManager prefs = new PrefManager(this);
-        UsuarioRepository usuarios = new UsuarioRepository(this);
+
+
+        UsuarioRepository usuarios = null;
+        try {
+            usuarios = new UsuarioRepository(this);
+        } catch (Exception e) {
+            Log.e(TAG, "No se pudo inicializar UsuarioRepository", e);
+        }
 
         UsuarioCloudSync.solicitar(this);
+
+        final UsuarioRepository repoFinal = usuarios;
 
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
 
@@ -46,41 +53,36 @@ public class SplashActivity extends AppCompatActivity {
             }
 
             Intent intent;
-
             boolean sesionLocal = prefs.isLoggedIn();
+            Usuario usuarioLocal = null;
 
-            Usuario usuarioLocal = sesionLocal
-                    ? usuarios.porId(prefs.getCurrentUserId())
-                    : null;
+
+            if (sesionLocal && repoFinal != null) {
+                try {
+                    usuarioLocal = repoFinal.porId(prefs.getCurrentUserId());
+                } catch (Exception e) {
+                    Log.e(TAG, "Error consultando usuario local", e);
+                }
+            }
 
             if (sesionLocal && usuarioLocal != null) {
 
+                Log.d(TAG, "Sesión local válida. Enviando a MainActivity");
 
-                Log.d(
-                        TAG,
-                        "Sesión local detectada. Enviando a validación JWT"
-                );
-
-                intent = new Intent(
-                        this,
-                        MainActivity.class
-                );
+                intent = new Intent(this, MainActivity.class);
 
             } else {
 
+                if (sesionLocal) {
+                    Log.w(TAG, "Sesión local inválida o BD no disponible. Limpiando sesión.");
+                } else {
+                    Log.d(TAG, "Sin sesión. Abriendo bienvenida");
+                }
 
                 prefs.logout();
                 ApiSession.cerrarSesion();
 
-                Log.d(
-                        TAG,
-                        "Sin sesión válida. Abriendo bienvenida"
-                );
-
-                intent = new Intent(
-                        this,
-                        WelcomeActivity.class
-                );
+                intent = new Intent(this, WelcomeActivity.class);
             }
 
             startActivity(intent);
