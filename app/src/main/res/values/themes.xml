@@ -1,9 +1,74 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
     <style name="Base.Theme.MiPedido" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+
+        <!-- Colores principales -->
+        <item name="colorPrimary">@color/elegant_primary</item>
+        <item name="colorOnPrimary">@color/elegant_on_primary</item>
+        <item name="colorPrimaryContainer">@color/elegant_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/elegant_on_primary_container</item>
+
+        <item name="colorSecondary">@color/elegant_secondary</item>
+        <item name="colorOnSecondary">@color/elegant_on_secondary</item>
+
+        <item name="android:colorBackground">@color/elegant_background</item>
+        <item name="colorOnBackground">@color/elegant_on_background</item>
+        <item name="colorSurface">@color/elegant_surface</item>
+        <item name="colorOnSurface">@color/elegant_on_surface</item>
+        <item name="colorOutline">@color/elegant_outline</item>
+        <item name="android:windowBackground">@color/elegant_background</item>
+
+        <item name="android:statusBarColor">@color/white</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowFullscreen">false</item>
+
+        <item name="android:navigationBarColor">@color/elegant_background</item>
+        <item name="android:windowLightNavigationBar">true</item>
+
+        <item name="materialButtonStyle">@style/Widget.MiPedido.Button</item>
+        <item name="textInputStyle">@style/Widget.MiPedido.TextInputLayout</item>
+        <item name="toolbarStyle">@style/Widget.MiPedido.Toolbar</item>
+
     </style>
 
     <style name="Theme.MiPedido" parent="Base.Theme.MiPedido" />
+
+    <!-- Toolbar -->
+    <style name="Widget.MiPedido.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">?attr/colorPrimary</item>
+        <item name="android:elevation">0dp</item>
+        <item name="titleTextColor">?attr/colorOnPrimary</item>
+        <item name="subtitleTextColor">?attr/colorOnPrimary</item>
+    </style>
+
+    <style name="Widget.MiPedido.Button" parent="Widget.Material3.Button">
+        <item name="android:textAllCaps">false</item>
+        <item name="cornerRadius">18dp</item>
+        <item name="backgroundTint">?attr/colorPrimary</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+    </style>
+
+    <style name="Widget.MiPedido.TextInputLayout"
+        parent="Widget.Material3.TextInputLayout.OutlinedBox.Dense">
+
+        <item name="boxStrokeColor">?attr/colorPrimary</item>
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
+
+    </style>
+
+    <style name="CircularImageView" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="BottomNavText"
+        parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">10sp</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
 </resources>

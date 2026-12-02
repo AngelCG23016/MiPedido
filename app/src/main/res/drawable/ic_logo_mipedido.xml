@@ -1,0 +1,34 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Círculo blanco de fondo -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,4 A50,50 0 1 0 54,104 A50,50 0 1 0 54,4 Z" />
+
+    <!-- Asa de la bolsa -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M42,50 L42,42 A12,12 0 0 1 66,42 L66,50"
+        android:strokeColor="#FF5A1F"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Cuerpo de la bolsa -->
+    <path
+        android:fillColor="#FF5A1F"
+        android:pathData="M26,50 h56 a6,6 0 0 1 6,6 v26 a6,6 0 0 1 -6,6 h-56 a6,6 0 0 1 -6,-6 v-26 a6,6 0 0 1 6,-6 z" />
+
+    <!-- Check de confirmación -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M42,68 L49,75 L66,58"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
