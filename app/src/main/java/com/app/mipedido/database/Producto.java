@@ -15,6 +15,7 @@ public class Producto {
     private String nombre;
     private String sku;
     private String categoria;
+    private String genero;
     private double precio;
     private int stock;
     private int stockMinimo;
@@ -81,6 +82,16 @@ public class Producto {
 
     public void setCategoria(String categoria) {
         this.categoria = categoria;
+    }
+
+    public String getGenero() {
+        return "Hombre".equals(genero) || "Mujer".equals(genero)
+                ? genero
+                : "Unisex";
+    }
+
+    public void setGenero(String genero) {
+        this.genero = genero;
     }
 
     public double getPrecio() {

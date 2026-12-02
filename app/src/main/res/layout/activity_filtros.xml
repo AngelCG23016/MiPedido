@@ -94,7 +94,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:text="Categoría"
+                android:text="Género"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -112,10 +112,21 @@
                     app:singleSelection="true">
 
                     <com.google.android.material.chip.Chip
-                        android:id="@+id/chipFiltroMujer"
+                        android:id="@+id/chipFiltroTodos"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:checked="true"
+                        android:text="Todos"
+                        android:textColor="@color/chip_text_selector"
+                        android:checkable="true"
+                        app:chipBackgroundColor="@color/chip_selector"
+                        app:chipStrokeColor="#D6D6D6"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipFiltroMujer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:text="Mujer"
                         android:textColor="@color/chip_text_selector"
                         android:checkable="true"

@@ -532,6 +532,120 @@ public class PedidoRepository {
         }
     }
 
+    public Resultado cancelarPedido(
+            String pedidoId,
+            String token
+    ) {
+
+        synchronized (BLOQUEO) {
+
+            if (token == null
+                    || !token.equals(
+                    ApiSession.obtenerAutorizacion()
+            )) {
+
+                return new Resultado(
+                        null,
+                        "Debes iniciar sesión nuevamente"
+                );
+            }
+
+            try {
+
+                Response<JsonObject> respuesta =
+                        api.cancelarPedido(
+                                token,
+                                pedidoId,
+                                new JsonObject()
+                        ).execute();
+
+                if (!respuesta.isSuccessful()) {
+
+                    return new Resultado(
+                            null,
+                            obtenerError(respuesta)
+                    );
+                }
+
+                if (respuesta.body() == null
+                        || !respuesta.body().has("pedido")) {
+
+                    return new Resultado(
+                            null,
+                            "Respuesta incompleta; actualiza tus pedidos"
+                    );
+                }
+
+                JsonObject datos = respuesta.body()
+                        .getAsJsonObject("pedido");
+
+                if (!pedidoId.equals(
+                        datos.get("id").getAsString()
+                ) || !"Cancelado".equals(
+                        datos.get("estado").getAsString()
+                )) {
+
+                    return new Resultado(
+                            null,
+                            "Respuesta inesperada; actualiza tus pedidos"
+                    );
+                }
+
+                if (!token.equals(
+                        ApiSession.obtenerAutorizacion()
+                )) {
+
+                    return new Resultado(
+                            null,
+                            "La sesión ha cambiado"
+                    );
+                }
+
+                try {
+
+                    db.pedidoDao().guardarDesdeApi(
+                            PedidoApiMapper.convertir(
+                                    db,
+                                    datos
+                            )
+                    );
+
+                    PedidoCloudSync.solicitar(context);
+                    ProductoRepository.solicitarSincronizacion(
+                            context
+                    );
+
+                } catch (Exception e) {
+
+                    Log.e(
+                            "MiPedidoPedidos",
+                            "Cancelado; falta actualizar caché",
+                            e
+                    );
+                }
+
+                return new Resultado(
+                        pedidoId,
+                        null
+                );
+
+            } catch (Exception e) {
+
+                Log.e(
+                        "MiPedidoPedidos",
+                        "Error cancelando pedido",
+                        e
+                );
+
+                return new Resultado(
+                        null,
+                        "No se pudo verificar la cancelación. "
+                                + "Actualiza tus pedidos o reintenta."
+                );
+            }
+        }
+    }
+
     private String obtenerError(
             Response<JsonObject> respuesta
     ) {

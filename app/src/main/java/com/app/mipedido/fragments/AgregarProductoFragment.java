@@ -163,6 +163,20 @@ public class AgregarProductoFragment extends Fragment {
     }
 
 
+    private String obtenerGenero() {
+
+        int id = binding.chipGroupGenero
+                .getCheckedChipId();
+
+        if (id == R.id.chipGeneroHombre)
+            return "Hombre";
+
+        if (id == R.id.chipGeneroMujer)
+            return "Mujer";
+
+        return "Unisex";
+    }
+
     private String obtenerCategoria() {
 
         int id =
@@ -200,6 +214,9 @@ public class AgregarProductoFragment extends Fragment {
 
             producto.setCategoria(
                     obtenerCategoria());
+
+            producto.setGenero(
+                    obtenerGenero());
 
             producto.setPrecio(
                     Double.parseDouble(
@@ -242,6 +259,8 @@ public class AgregarProductoFragment extends Fragment {
     }
 
     private void limpiar() {
+
+        binding.chipGroupGenero.check(R.id.chipGeneroUnisex);
 
         binding.etNombre.setText("");
         binding.etSku.setText("");

@@ -342,6 +342,10 @@ public class ProductoSyncWorker extends Worker {
                                         local.getCategoria(),
                                         remoto.getCategoria()
                                 )
+                                        || !Objects.equals(
+                                        local.getGenero(),
+                                        remoto.getGenero()
+                                )
                                         || Double.compare(
                                         local.getPrecio(),
                                         remoto.getPrecio()

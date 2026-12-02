@@ -131,5 +131,12 @@ public interface ApiService {
             @Path("id") String id
     );
 
+    @PUT("api/pedidos/{id}/cancelar")
+    Call<JsonObject> cancelarPedido(
+            @Header("Authorization") String token,
+            @Path("id") String id,
+            @Body JsonObject datos
+    );
+
 
 }

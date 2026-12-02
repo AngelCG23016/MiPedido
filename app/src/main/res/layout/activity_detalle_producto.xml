@@ -77,6 +77,9 @@
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="CATEGORIA" android:textColor="?attr/colorOutline" android:textStyle="bold" android:textSize="12sp"/>
             <TextView android:id="@+id/tvCategoria" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorOnSurface" android:textSize="16sp" android:paddingBottom="12dp"/>
 
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GÉNERO" android:textColor="?attr/colorOutline" android:textStyle="bold" android:textSize="12sp"/>
+            <TextView android:id="@+id/tvGenero" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorOnSurface" android:textSize="16sp" android:paddingBottom="12dp"/>
+
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="DISPONIBILIDAD" android:textColor="?attr/colorOutline" android:textStyle="bold" android:textSize="12sp"/>
             <TextView android:id="@+id/tvEstado" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorOnSurface" android:textSize="16sp"/>
             <TextView android:id="@+id/tvStock" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorOutline" android:textSize="14sp" android:paddingBottom="12dp"/>

@@ -121,6 +121,21 @@ public final class DatabaseProvider {
                 }
             };
 
+    private static final Migration MIGRATION_6_7 =
+            new Migration(6, 7) {
+
+                @Override
+                public void migrate(
+                        @NonNull SupportSQLiteDatabase db
+                ) {
+
+                    db.execSQL(
+                            "ALTER TABLE `productos` " +
+                                    "ADD COLUMN `genero` TEXT"
+                    );
+                }
+            };
+
     public static AppDatabase get(Context context) {
 
         if (instance == null) {
@@ -139,7 +154,8 @@ public final class DatabaseProvider {
                                     MIGRATION_2_3,
                                     MIGRATION_3_4,
                                     MIGRATION_4_5,
-                                    MIGRATION_5_6
+                                    MIGRATION_5_6,
+                                    MIGRATION_6_7
                             )
                             .allowMainThreadQueries()
                             .build();

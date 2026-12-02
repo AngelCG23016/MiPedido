@@ -87,15 +87,89 @@
     </LinearLayout>
 
     <HorizontalScrollView
-        android:id="@+id/scrollCategorias"
+        android:id="@+id/scrollGenero"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="4dp"
         android:fillViewport="true"
         android:scrollbars="none"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tilBuscar">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupGenero"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            app:chipSpacingHorizontal="8dp"
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipGeneroTodos"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:checked="true"
+                android:text="Todos"
+                android:textColor="@color/chip_text_selector"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/chip_selector"
+                app:chipStrokeColor="#D6D6D6"
+                app:chipStrokeWidth="1dp"/>
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipGeneroHombre"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="Hombre"
+                android:textColor="@color/chip_text_selector"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/chip_selector"
+                app:chipStrokeColor="#D6D6D6"
+                app:chipStrokeWidth="1dp"/>
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipGeneroMujer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="Mujer"
+                android:textColor="@color/chip_text_selector"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/chip_selector"
+                app:chipStrokeColor="#D6D6D6"
+                app:chipStrokeWidth="1dp"/>
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipGeneroUnisex"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="Unisex"
+                android:textColor="@color/chip_text_selector"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/chip_selector"
+                app:chipStrokeColor="#D6D6D6"
+                app:chipStrokeWidth="1dp"/>
+
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
+    <HorizontalScrollView
+        android:id="@+id/scrollCategorias"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:fillViewport="true"
+        android:scrollbars="none"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/scrollGenero">
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupCategorias"
@@ -120,8 +194,8 @@
                 android:id="@+id/chipCamisas"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:checkable="false"
-                android:text="Filtros"
+                android:checkable="true"
+                android:text="Camisas"
                 android:textColor="@color/chip_text_selector"
                 app:chipBackgroundColor="@color/chip_selector"
                 app:chipStrokeColor="#D6D6D6"
@@ -131,7 +205,7 @@
                 android:id="@+id/chipPantalones"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Mujer"
+                android:text="Pantalones"
                 android:textColor="@color/chip_text_selector"
                 app:chipBackgroundColor="@color/chip_selector"
                 app:chipStrokeColor="#D6D6D6"
@@ -141,7 +215,7 @@
                 android:id="@+id/chipShorts"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Hombre"
+                android:text="Shorts"
                 android:textColor="@color/chip_text_selector"
                 app:chipBackgroundColor="@color/chip_selector"
                 app:chipStrokeColor="#D6D6D6"
@@ -151,7 +225,7 @@
                 android:id="@+id/chipZapatos"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Abrigos"
+                android:text="Zapatos"
                 android:textColor="@color/chip_text_selector"
                 app:chipBackgroundColor="@color/chip_selector"
                 app:chipStrokeColor="#D6D6D6"
@@ -161,8 +235,12 @@
                 android:id="@+id/chipChalecos"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:checkable="true"
                 android:text="Chalecos"
-                android:visibility="gone" />
+                android:textColor="@color/chip_text_selector"
+                app:chipBackgroundColor="@color/chip_selector"
+                app:chipStrokeColor="#D6D6D6"
+                app:chipStrokeWidth="1dp" />
 
         </com.google.android.material.chip.ChipGroup>
 

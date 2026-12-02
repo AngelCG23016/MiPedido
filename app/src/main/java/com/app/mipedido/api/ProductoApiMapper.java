@@ -16,6 +16,7 @@ public final class ProductoApiMapper {
         json.addProperty("nombre", producto.getNombre());
         json.addProperty("sku", producto.getSku());
         json.addProperty("categoria", producto.getCategoria());
+        json.addProperty("genero", producto.getGenero());
         json.addProperty("precio", producto.getPrecio());
         json.addProperty("stock", producto.getStock());
         json.addProperty("stockMinimo", producto.getStockMinimo());
@@ -29,6 +30,9 @@ public final class ProductoApiMapper {
         json.addProperty("nombre", datos.getString("nombre"));
         json.addProperty("sku", datos.getString("sku"));
         json.addProperty("categoria", datos.getString("categoria"));
+        if (datos.has("genero") && !datos.isNull("genero")) {
+            json.addProperty("genero", datos.getString("genero"));
+        }
         json.addProperty("precio", datos.getDouble("precio"));
         json.addProperty("stock", datos.getInt("stock"));
         json.addProperty("stockMinimo", datos.getInt("stockMinimo"));
@@ -55,6 +59,13 @@ public final class ProductoApiMapper {
 
         producto.setCategoria(
                 json.get("categoria").getAsString()
+        );
+
+        producto.setGenero(
+                json.has("genero")
+                        && !json.get("genero").isJsonNull()
+                        ? json.get("genero").getAsString()
+                        : "Unisex"
         );
 
         producto.setPrecio(

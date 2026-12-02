@@ -39,7 +39,9 @@ public class FiltrosActivity extends AppCompatActivity {
         configurarSeleccionUnicaColor(muestrasColor);
 
         findViewById(R.id.btnBackFiltros).setOnClickListener(v -> finish());
-        findViewById(R.id.btnVerResultados).setOnClickListener(v -> finish());
+        findViewById(R.id.btnVerResultados).setOnClickListener(
+                v -> devolverResultado()
+        );
         findViewById(R.id.tvLimpiarTodo).setOnClickListener(v -> limpiarFiltros());
         findViewById(R.id.btnLimpiar).setOnClickListener(v -> limpiarFiltros());
 
@@ -87,8 +89,33 @@ public class FiltrosActivity extends AppCompatActivity {
         }
     }
 
+    private void devolverResultado() {
+
+        int id = ((com.google.android.material.chip.ChipGroup)
+                findViewById(R.id.grupoCategoriasFiltro))
+                .getCheckedChipId();
+
+        String genero;
+
+        if (id == R.id.chipFiltroHombre) {
+            genero = "Hombre";
+        } else if (id == R.id.chipFiltroMujer) {
+            genero = "Mujer";
+        } else if (id == R.id.chipFiltroUnisex) {
+            genero = "Unisex";
+        } else {
+            genero = "Todos";
+        }
+
+        Intent resultado = new Intent();
+        resultado.putExtra("genero", genero);
+
+        setResult(RESULT_OK, resultado);
+        finish();
+    }
+
     private void limpiarFiltros() {
-        ((Chip) findViewById(R.id.chipFiltroMujer)).setChecked(true);
+        ((Chip) findViewById(R.id.chipFiltroTodos)).setChecked(true);
 
         for (MaterialButton boton : botonesTalla) {
             boton.setChecked(boton.getId() == R.id.btnTallaM);

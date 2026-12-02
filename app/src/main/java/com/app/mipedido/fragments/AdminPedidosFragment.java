@@ -376,6 +376,13 @@ public class AdminPedidosFragment extends Fragment {
             h.id.setText("Pedido #" + pedido.id);
             h.fecha.setText(pedido.fecha);
             h.estado.setText(pedido.estado);
+            h.estado.setTextColor(
+                    android.graphics.Color.parseColor(
+                            "Cancelado".equals(pedido.estado)
+                                    ? "#D32F2F"
+                                    : "#2E7D32"
+                    )
+            );
 
             int cantidad = 0;
 
@@ -413,7 +420,9 @@ public class AdminPedidosFragment extends Fragment {
             );
 
             h.itemView.setOnClickListener(
-                    v -> mostrarOpciones(pedido)
+                    "Cancelado".equals(pedido.estado)
+                            ? null
+                            : v -> mostrarOpciones(pedido)
             );
         }
 

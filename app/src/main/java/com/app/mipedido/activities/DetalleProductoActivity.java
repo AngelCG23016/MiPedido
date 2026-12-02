@@ -99,6 +99,7 @@ public class DetalleProductoActivity extends AppCompatActivity {
         binding.tvNombre.setText(producto.getNombre());
         binding.tvSku.setText(producto.getSku());
         binding.tvCategoria.setText(producto.getCategoria());
+        binding.tvGenero.setText(producto.getGenero());
         binding.tvPrecio.setText(String.format(java.util.Locale.getDefault(), "$%.2f", producto.getPrecio()));
         binding.tvStock.setText(producto.getStock() + " unidades");
         binding.tvEstado.setText(producto.getEstado());
